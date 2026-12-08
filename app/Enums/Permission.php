@@ -33,6 +33,9 @@ enum Permission: string
     case HrManage = 'hr.manage';
     case ReportsView = 'reports.view';
 
+    // Sécurité
+    case AuditView = 'audit.view';
+
     public function label(): string
     {
         return match ($this) {
@@ -55,6 +58,7 @@ enum Permission: string
             self::HrView => 'Voir les RH',
             self::HrManage => 'Gérer les RH',
             self::ReportsView => 'Voir les rapports',
+            self::AuditView => 'Voir le journal d\'audit',
         };
     }
 }

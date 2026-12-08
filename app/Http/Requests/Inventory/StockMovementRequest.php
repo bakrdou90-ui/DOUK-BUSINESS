@@ -3,15 +3,19 @@
 namespace App\Http\Requests\Inventory;
 
 use App\Enums\StockMovementType;
+use App\Http\Requests\Concerns\NormalizesNumbers;
+use App\Models\StockMovement;
 use App\Support\CurrentCompany;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StockMovementRequest extends FormRequest
 {
+    use NormalizesNumbers;
+
     public function authorize(): bool
     {
-        return $this->user()->can('stock.manage');
+        return $this->user()->can('create', StockMovement::class);
     }
 
     public function rules(): array
@@ -36,10 +40,6 @@ class StockMovementRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['quantity', 'unit_cost'] as $field) {
-            if ($this->filled($field)) {
-                $this->merge([$field => str_replace([' ', ','], ['', '.'], (string) $this->input($field))]);
-            }
-        }
+        $this->normalizeNumbers(['quantity', 'unit_cost']);
     }
 }

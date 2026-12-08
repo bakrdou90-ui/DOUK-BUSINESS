@@ -73,7 +73,7 @@ Le seeder ne modifie jamais un compte existant.
   - `GET /api/v1/auth/me`
   - `POST /api/v1/auth/logout`
 - **Interface** responsive : barre latérale (menu mobile), tableau de bord, pages d'erreur en français.
-- **Tests automatiques** : 73 tests au total (phases 1 à 3).
+- **Tests automatiques** : 92 tests au total, validés sur MySQL 8.4 et SQLite.
 
 ## Contenu de la phase 2 — Multi-entreprises et permissions
 
@@ -94,21 +94,36 @@ Le seeder ne modifie jamais un compte existant.
 - **API mobile** : `GET /api/v1/companies`, puis avec l'en-tête `X-Company-Id` : `GET /api/v1/products?q=…` (recherche nom, référence, code-barres) et `GET /api/v1/products/{id}` (stock par dépôt).
 - Saisie des nombres à la française acceptée (`12 500`, `40,5`) ; affichage `1 500 XOF`.
 
+## Architecture (refonte avant la phase 4)
+
+Les règles de construction sont décrites dans **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** :
+couche Actions, une Policy par modèle, exceptions métier, numérotation verrouillée (factures sans doublon),
+journal d'audit automatique, Resources API, menu configurable, routes par module, tests d'architecture,
+intégration continue GitHub sur MySQL 8.4.
+
 ## Structure
 
 ```
 app/
-  Enums/                 UserStatus, LoginChannel, CompanyRole, Permission, ProductType, StockMovementType
+  Actions/               Company/ (CreateCompany, AddMember, ManageMembership), Inventory/ (SaveProduct, SaveWarehouse, DeleteCategory)
+  Enums/                 UserStatus, LoginChannel, CompanyRole, Permission, ProductType, StockMovementType, SequenceType
+  Exceptions/            BusinessRuleException (règles métier → message utilisateur)
   Http/Controllers/      Auth/, Api/V1/, Admin/, Company/, Inventory/, (Sales/, Purchases/, Finance/, HR/ à venir)
   Http/Middleware/       SecurityHeaders, EnsureUserIsActive, SetLocale, SetCurrentCompany
   Http/Requests/         validation des formulaires par module
   Models/                User, Company, CompanyMembership, Category, Product, Warehouse, StockLevel, StockMovement…
-  Models/Concerns/       BelongsToCompany (isolation automatique par entreprise)
-  Policies/              UserPolicy, CompanyPolicy
-  Services/              AuthService, StockService
+  Http/Resources/        format JSON de l'API (UserResource, CompanyResource, ProductResource)
+  Models/Concerns/       BelongsToCompany (isolation par entreprise), RecordsActivity (journal d'audit)
+  Policies/              une Policy par modèle (base CompanyResourcePolicy)
+  Queries/               recherches partagées web + API (ProductSearch)
+  Services/              AuthService, StockService, SequenceService, ActivityLogger
+  View/Composers/        données du gabarit principal (menu, sélecteur d'entreprise)
+config/navigation.php    menu principal et permissions associées
   Support/               CurrentCompany (entreprise active), Format (nombres et montants)
 config/douk.php          paramètres propres à l'application
 lang/fr/                 traductions françaises
+routes/web/              routes par module (auth, platform, company, inventory)
+docs/ARCHITECTURE.md     règles de construction
 public/css, public/js    interface (aucune compilation nécessaire)
 resources/views/         layouts, auth, dashboard, errors, + un dossier par module
 tests/Feature, tests/Unit

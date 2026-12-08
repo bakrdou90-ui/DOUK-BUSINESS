@@ -3,15 +3,19 @@
 namespace App\Providers;
 
 use App\Enums\Permission;
+use App\Models\CompanyMembership;
 use App\Models\User;
 use App\Support\CurrentCompany;
+use App\View\Composers\AppLayoutComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -32,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        View::composer('layouts.app', AppLayoutComposer::class);
+
         Paginator::defaultView('partials.pagination');
         Paginator::defaultSimpleView('partials.pagination');
 
@@ -51,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
         foreach (Permission::cases() as $permission) {
             Gate::define($permission->value, fn (User $user) => $user->hasPermission($permission, app(CurrentCompany::class)->get()));
         }
+
+        // Un membre n'est trouvable que dans l'entreprise active.
+        Route::bind('member', fn (string $id) => CompanyMembership::where('company_id', app(CurrentCompany::class)->id())->findOrFail($id));
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

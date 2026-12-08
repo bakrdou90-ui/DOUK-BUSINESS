@@ -26,12 +26,18 @@ trait BelongsToCompany
         });
 
         static::creating(function ($model) {
-            if (! $model->company_id) {
+            if (! $model->company_id && $model->requiresCompany()) {
                 $companyId = app(CurrentCompany::class)->id();
                 abort_if($companyId === null, 500, 'Aucune entreprise active pour créer cet enregistrement.');
                 $model->company_id = $companyId;
             }
         });
+    }
+
+    /** Un modèle peut accepter l'absence d'entreprise (ex. journal des événements de plateforme). */
+    public function requiresCompany(): bool
+    {
+        return true;
     }
 
     public function company(): BelongsTo

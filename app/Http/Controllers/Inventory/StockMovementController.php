@@ -12,7 +12,6 @@ use App\Models\Warehouse;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class StockMovementController extends Controller
@@ -21,7 +20,7 @@ class StockMovementController extends Controller
 
     public function index(Request $request): View
     {
-        Gate::authorize('stock.view');
+        $this->authorize('viewAny', StockMovement::class);
 
         $movements = StockMovement::query()
             ->with(['product', 'warehouse', 'user'])
@@ -42,7 +41,7 @@ class StockMovementController extends Controller
 
     public function create(Request $request): View
     {
-        Gate::authorize('stock.manage');
+        $this->authorize('create', StockMovement::class);
 
         return view('inventory.movements.create', $this->formData() + [
             'selectedProduct' => $request->integer('product') ?: null,
@@ -70,7 +69,7 @@ class StockMovementController extends Controller
 
     public function transferForm(Request $request): View
     {
-        Gate::authorize('stock.manage');
+        $this->authorize('create', StockMovement::class);
 
         return view('inventory.movements.transfer', $this->formData() + ['selectedProduct' => $request->integer('product') ?: null]);
     }

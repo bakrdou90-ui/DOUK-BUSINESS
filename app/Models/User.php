@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CompanyRole;
 use App\Enums\Permission;
 use App\Enums\UserStatus;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,12 +19,15 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, RecordsActivity, SoftDeletes;
 
     /**
      * Champs modifiables en masse. is_super_admin et status sont volontairement exclus :
      * ils ne doivent être modifiés que de façon explicite.
      */
+    /** Champs techniques non journalisés. */
+    protected array $auditExclude = ['last_login_at', 'last_login_ip', 'current_company_id', 'email_verified_at'];
+
     /** @var array<int, CompanyRole|null> */
     private array $roleCache = [];
 

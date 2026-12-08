@@ -7,6 +7,11 @@ use Illuminate\Validation\Rule;
 
 class MemberUpdateRequest extends MemberStoreRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()->can('update', $this->route('member'));
+    }
+
     public function rules(): array
     {
         return [

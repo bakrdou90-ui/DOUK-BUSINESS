@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\SequenceType;
 use App\Enums\StockMovementType;
 use App\Models\Product;
 use App\Models\StockLevel;
@@ -86,6 +87,8 @@ class StockService
      *
      * @return array{0: StockMovement, 1: StockMovement}
      */
+    public function __construct(private readonly SequenceService $sequences) {}
+
     public function transfer(Product $product, Warehouse $from, Warehouse $to, float $quantity, ?string $note = null): array
     {
         if ($from->is($to)) {
@@ -93,7 +96,7 @@ class StockService
         }
 
         return DB::transaction(function () use ($product, $from, $to, $quantity, $note) {
-            $reference = 'TR-'.now()->format('YmdHis');
+            $reference = $this->sequences->next($product->company_id, SequenceType::StockTransfer);
 
             return [
                 $this->record($product, $from, StockMovementType::TransferOut, $quantity, null, $reference, $note ?: "Vers {$to->name}"),

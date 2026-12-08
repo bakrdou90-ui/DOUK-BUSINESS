@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Company;
 
 use App\Enums\CompanyRole;
+use App\Models\CompanyMembership;
 use App\Models\User;
 use App\Support\CurrentCompany;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,7 +14,7 @@ class MemberStoreRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('members.manage');
+        return $this->user()->can('create', CompanyMembership::class);
     }
 
     public function rules(): array

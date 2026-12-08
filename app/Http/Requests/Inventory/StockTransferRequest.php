@@ -2,15 +2,19 @@
 
 namespace App\Http\Requests\Inventory;
 
+use App\Http\Requests\Concerns\NormalizesNumbers;
+use App\Models\StockMovement;
 use App\Support\CurrentCompany;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StockTransferRequest extends FormRequest
 {
+    use NormalizesNumbers;
+
     public function authorize(): bool
     {
-        return $this->user()->can('stock.manage');
+        return $this->user()->can('create', StockMovement::class);
     }
 
     public function rules(): array
@@ -34,8 +38,6 @@ class StockTransferRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->filled('quantity')) {
-            $this->merge(['quantity' => str_replace([' ', ','], ['', '.'], (string) $this->quantity)]);
-        }
+        $this->normalizeNumbers(['quantity']);
     }
 }

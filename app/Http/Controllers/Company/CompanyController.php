@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Company;
 
+use App\Actions\Company\CreateCompany;
 use App\Enums\CompanyRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Company\CompanyRequest;
@@ -9,22 +10,19 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CompanyController extends Controller
 {
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Company::class);
         $user = $request->user();
 
-        $query = $user->isSuperAdmin()
-            ? Company::query()->orderBy('name')
-            : $user->companies()->wherePivot('is_active', true)->orderBy('name');
-
-        $companies = $query
+        $companies = ($user->isSuperAdmin() ? Company::query() : $user->companies()->wherePivot('is_active', true))
             ->when($request->filled('q'), fn ($q) => $q->where('companies.name', 'like', '%'.$request->string('q').'%'))
             ->withCount('users')
+            ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
 
@@ -35,23 +33,12 @@ class CompanyController extends Controller
     {
         $this->authorize('create', Company::class);
 
-        return view('companies.form', ['company' => new Company(['currency' => config('douk.default_currency'), 'is_active' => true])]);
+        return view('companies.form', ['company' => new Company(['currency' => config('douk.default_currency')])]);
     }
 
-    public function store(CompanyRequest $request): RedirectResponse
+    public function store(CompanyRequest $request, CreateCompany $action): RedirectResponse
     {
-        $company = DB::transaction(function () use ($request) {
-            $company = new Company($request->safe()->except('owner_email'));
-            $company->created_by = $request->user()->id;
-            $company->save();
-
-            if ($request->filled('owner_email')) {
-                $company->addMember(User::where('email', $request->owner_email)->firstOrFail(), CompanyRole::Owner);
-            }
-
-            return $company;
-        });
-
+        $company = $action->handle($request->safe()->except('owner_email'), $request->user(), $request->validated('owner_email'));
         $request->user()->switchCompany($company);
 
         return redirect()->route('companies.index')->with('status', "L'entreprise « {$company->name} » a été créée.");
@@ -67,16 +54,17 @@ class CompanyController extends Controller
     public function update(CompanyRequest $request, Company $company): RedirectResponse
     {
         $data = $request->safe()->except('owner_email');
+        $isSuperAdmin = $request->user()->isSuperAdmin();
 
-        // Seul le super administrateur peut activer ou désactiver une entreprise.
-        if (! $request->user()->isSuperAdmin()) {
+        // Seul le super administrateur active/désactive une entreprise ou désigne un propriétaire.
+        if (! $isSuperAdmin) {
             unset($data['is_active']);
         }
 
         $company->update($data);
 
-        if ($request->filled('owner_email') && $request->user()->isSuperAdmin()) {
-            $company->addMember(User::where('email', $request->owner_email)->firstOrFail(), CompanyRole::Owner);
+        if ($isSuperAdmin && $request->filled('owner_email')) {
+            $company->addMember(User::where('email', $request->validated('owner_email'))->firstOrFail(), CompanyRole::Owner);
         }
 
         return redirect()->route('companies.index')->with('status', 'Entreprise mise à jour.');

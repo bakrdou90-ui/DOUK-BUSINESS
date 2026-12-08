@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Enums\ProductType;
+use App\Enums\SequenceType;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\RecordsActivity;
+use App\Services\SequenceService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-    use BelongsToCompany, HasFactory, SoftDeletes;
+    use BelongsToCompany, HasFactory, RecordsActivity, SoftDeletes;
 
     /** Valeurs par défaut identiques à celles de la base. */
     protected $attributes = [
@@ -57,12 +60,13 @@ class Product extends Model
         });
     }
 
+    /**
+     * Prochaine référence libre (compteur verrouillé ; saute les références déjà saisies à la main).
+     */
     public static function nextSku(int $companyId): string
     {
-        $count = static::withoutGlobalScope('company')->withTrashed()->where('company_id', $companyId)->count();
-
         do {
-            $sku = 'PRD-'.str_pad((string) ++$count, 5, '0', STR_PAD_LEFT);
+            $sku = app(SequenceService::class)->next($companyId, SequenceType::Product);
         } while (static::withoutGlobalScope('company')->withTrashed()->where('company_id', $companyId)->where('sku', $sku)->exists());
 
         return $sku;

@@ -46,7 +46,7 @@ enum CompanyRole: string
                 Permission::SalesView, Permission::PurchasesView,
                 Permission::FinanceView, Permission::FinanceManage,
                 Permission::AccountingView, Permission::AccountingManage,
-                Permission::HrView, Permission::ReportsView,
+                Permission::HrView, Permission::ReportsView, Permission::AuditView,
             ],
             self::Seller => [
                 Permission::ProductsView, Permission::StockView,
@@ -57,7 +57,7 @@ enum CompanyRole: string
                 Permission::StockView, Permission::StockManage,
                 Permission::PurchasesView,
             ],
-            self::Viewer => array_values(array_filter($all, fn (Permission $p) => str_ends_with($p->value, '.view'))),
+            self::Viewer => array_values(array_filter($all, fn (Permission $p) => str_ends_with($p->value, '.view') && $p !== Permission::AuditView)),
         };
     }
 

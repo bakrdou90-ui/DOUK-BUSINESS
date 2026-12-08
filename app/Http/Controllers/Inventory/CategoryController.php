@@ -2,74 +2,56 @@
 
 namespace App\Http\Controllers\Inventory;
 
+use App\Actions\Inventory\DeleteCategory;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\CategoryRequest;
 use App\Models\Category;
-use App\Support\CurrentCompany;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
     public function index(): View
     {
-        Gate::authorize('products.view');
+        $this->authorize('viewAny', Category::class);
 
-        return view('products.categories', [
-            'categories' => Category::with('parent')->withCount('products')->orderBy('name')->get(),
-            'editing' => null,
-        ]);
+        return $this->page();
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(CategoryRequest $request): RedirectResponse
     {
-        Gate::authorize('products.manage');
-        Category::create($this->validated($request));
+        Category::create($request->validated());
 
         return back()->with('status', 'Catégorie créée.');
     }
 
     public function edit(Category $category): View
     {
-        Gate::authorize('products.manage');
+        $this->authorize('update', $category);
 
-        return view('products.categories', [
-            'categories' => Category::with('parent')->withCount('products')->orderBy('name')->get(),
-            'editing' => $category,
-        ]);
+        return $this->page($category);
     }
 
-    public function update(Request $request, Category $category): RedirectResponse
+    public function update(CategoryRequest $request, Category $category): RedirectResponse
     {
-        Gate::authorize('products.manage');
-        $category->update($this->validated($request, $category));
+        $category->update($request->validated());
 
         return redirect()->route('categories.index')->with('status', 'Catégorie mise à jour.');
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Category $category, DeleteCategory $action): RedirectResponse
     {
-        Gate::authorize('products.manage');
-
-        if ($category->products()->withTrashed()->exists()) {
-            return back()->with('error', 'Cette catégorie contient des produits : déplacez-les avant de la supprimer.');
-        }
-
-        $category->delete();
+        $this->authorize('delete', $category);
+        $action->handle($category);
 
         return back()->with('status', 'Catégorie supprimée.');
     }
 
-    private function validated(Request $request, ?Category $category = null): array
+    private function page(?Category $editing = null): View
     {
-        $companyId = app(CurrentCompany::class)->id();
-
-        return $request->validate([
-            'name' => ['required', 'string', 'max:120', Rule::unique('categories', 'name')->where('company_id', $companyId)->ignore($category)],
-            'description' => ['nullable', 'string', 'max:255'],
-            'parent_id' => ['nullable', Rule::exists('categories', 'id')->where('company_id', $companyId), Rule::notIn([$category?->id])],
-        ], [], ['name' => 'nom', 'parent_id' => 'catégorie parente']);
+        return view('products.categories', [
+            'categories' => Category::with('parent')->withCount('products')->orderBy('name')->get(),
+            'editing' => $editing,
+        ]);
     }
 }

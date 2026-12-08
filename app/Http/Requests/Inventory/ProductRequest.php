@@ -3,15 +3,21 @@
 namespace App\Http\Requests\Inventory;
 
 use App\Enums\ProductType;
+use App\Http\Requests\Concerns\NormalizesNumbers;
+use App\Models\Product;
 use App\Support\CurrentCompany;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ProductRequest extends FormRequest
 {
+    use NormalizesNumbers;
+
     public function authorize(): bool
     {
-        return $this->user()->can('products.manage');
+        $product = $this->route('product');
+
+        return $product ? $this->user()->can('update', $product) : $this->user()->can('create', Product::class);
     }
 
     public function rules(): array
@@ -48,18 +54,13 @@ class ProductRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        // Accepte la virgule comme séparateur décimal (12,5 → 12.5).
-        $numeric = ['purchase_price', 'sale_price', 'tax_rate', 'min_stock', 'initial_stock'];
-        $data = [];
-        foreach ($numeric as $field) {
-            if ($this->filled($field)) {
-                $data[$field] = str_replace([' ', ','], ['', '.'], (string) $this->input($field));
-            }
-        }
-        $data['sku'] = $this->filled('sku') ? strtoupper(trim($this->sku)) : null;
-        $data['tax_rate'] = $data['tax_rate'] ?? 0;
-        $data['min_stock'] = $data['min_stock'] ?? 0;
-        $data['purchase_price'] = $data['purchase_price'] ?? 0;
-        $this->merge($data);
+        $this->normalizeNumbers(['purchase_price', 'sale_price', 'tax_rate', 'min_stock', 'initial_stock']);
+
+        $this->merge([
+            'sku' => $this->filled('sku') ? strtoupper(trim($this->sku)) : null,
+            'tax_rate' => $this->input('tax_rate', 0) ?? 0,
+            'min_stock' => $this->input('min_stock', 0) ?? 0,
+            'purchase_price' => $this->input('purchase_price', 0) ?? 0,
+        ]);
     }
 }

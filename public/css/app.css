@@ -222,3 +222,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     .page-title { display: none; }
     .topbar { justify-content: space-between; }
 }
+
+/* Journal d'audit */
+.changes { white-space: normal !important; font-size: .85rem; }
+.changes del { color: var(--danger); }
