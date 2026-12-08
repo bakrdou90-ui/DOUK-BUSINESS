@@ -5,8 +5,8 @@ namespace App\Policies;
 use App\Models\User;
 
 /**
- * Règles d'accès aux utilisateurs. Les super administrateurs ont tous les droits
- * (voir Gate::before dans AppServiceProvider). Les rôles par entreprise arrivent en phase 2.
+ * Gestion globale des comptes : super administrateur uniquement (Gate::before).
+ * Les membres d'une entreprise sont gérés via la permission « members.manage ».
  */
 class UserPolicy
 {
@@ -27,7 +27,7 @@ class UserPolicy
 
     public function update(User $user, User $model): bool
     {
-        return $user->is($model);
+        return false;
     }
 
     public function delete(User $user, User $model): bool

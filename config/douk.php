@@ -8,6 +8,29 @@ return [
 
     'locales' => ['fr', 'en'],
 
+    // Devise par défaut des nouvelles entreprises et devises proposées.
+    'default_currency' => env('DEFAULT_CURRENCY', 'XOF'),
+    'currencies' => [
+        'XOF' => 'Franc CFA (BCEAO)',
+        'XAF' => 'Franc CFA (BEAC)',
+        'EUR' => 'Euro',
+        'USD' => 'Dollar américain',
+        'MAD' => 'Dirham marocain',
+        'GNF' => 'Franc guinéen',
+        'CDF' => 'Franc congolais',
+        'GBP' => 'Livre sterling',
+        'CAD' => 'Dollar canadien',
+        'CHF' => 'Franc suisse',
+        'CNY' => 'Yuan chinois',
+        'NGN' => 'Naira nigérian',
+        'GHS' => 'Cedi ghanéen',
+        'DZD' => 'Dinar algérien',
+        'TND' => 'Dinar tunisien',
+    ],
+
+    // Autorise un stock négatif lors des sorties (déconseillé).
+    'allow_negative_stock' => (bool) env('ALLOW_NEGATIVE_STOCK', false),
+
     // Durée de validité des jetons API (applications mobiles), en jours.
     'api_token_days' => (int) env('API_TOKEN_DAYS', 30),
 

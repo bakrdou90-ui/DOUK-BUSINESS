@@ -7,65 +7,107 @@
         <div>
             <h2>Bonjour {{ $user->name }} 👋</h2>
             <p class="text-muted">
-                Bienvenue sur {{ config('douk.name') }}.
-                @if ($user->isSuperAdmin())
-                    Vous êtes connecté en tant que <strong>super administrateur</strong>.
-                @endif
+                Vous travaillez sur <strong>{{ $company->name }}</strong>
+                ({{ $user->isSuperAdmin() ? 'super administrateur' : $user->roleIn($company)?->label() }}).
             </p>
         </div>
+        @can('stock.manage')
+            <div class="page-actions">
+                <a href="{{ route('stock.movements.create') }}" class="btn btn-light">Mouvement de stock</a>
+                @can('products.manage')<a href="{{ route('products.create') }}" class="btn btn-primary">+ Produit</a>@endcan
+            </div>
+        @endcan
     </section>
 
     <section class="grid grid-4">
-        <article class="card stat">
-            <span class="stat-label">Entreprises</span>
-            <strong class="stat-value">—</strong>
-            <span class="stat-note">Phase 2</span>
-        </article>
-        <article class="card stat">
-            <span class="stat-label">Produits</span>
-            <strong class="stat-value">—</strong>
-            <span class="stat-note">Phase 3</span>
-        </article>
-        <article class="card stat">
-            <span class="stat-label">Ventes du mois</span>
-            <strong class="stat-value">—</strong>
-            <span class="stat-note">Phase 4</span>
-        </article>
-        <article class="card stat">
-            <span class="stat-label">Trésorerie</span>
-            <strong class="stat-value">—</strong>
-            <span class="stat-note">Phase 6</span>
-        </article>
+        <a href="{{ route('companies.index') }}" class="card stat stat-link">
+            <span class="stat-label">Entreprises accessibles</span>
+            <strong class="stat-value">{{ $stats['companies'] }}</strong>
+            <span class="stat-note">Changer depuis le menu en haut</span>
+        </a>
+        @if ($stats['products'] !== null)
+            <a href="{{ route('products.index') }}" class="card stat stat-link">
+                <span class="stat-label">Produits actifs</span>
+                <strong class="stat-value">{{ App\Support\Format::number($stats['products']) }}</strong>
+                <span class="stat-note">Catalogue</span>
+            </a>
+        @endif
+        @if ($stats['low_stock'] !== null)
+            <a href="{{ route('products.index', ['filter' => 'low']) }}" class="card stat stat-link">
+                <span class="stat-label">Alertes de stock</span>
+                <strong @class(['stat-value', 'stock-low' => $stats['low_stock'] > 0])>{{ $stats['low_stock'] }}</strong>
+                <span class="stat-note">Produits sous le seuil</span>
+            </a>
+            <article class="card stat">
+                <span class="stat-label">Valeur du stock</span>
+                <strong class="stat-value">{{ App\Support\Format::money($stats['stock_value'], $company->currency) }}</strong>
+                <span class="stat-note">Au prix d'achat</span>
+            </article>
+        @endif
     </section>
+
+    @can('stock.view')
+        <div class="grid grid-2">
+            <section class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Produits en stock bas</h3>
+                    <a href="{{ route('products.index', ['filter' => 'low']) }}" class="link-small">Voir tout →</a>
+                </div>
+                <table class="table">
+                    <thead><tr><th>Produit</th><th class="text-right">Stock</th><th class="text-right">Seuil</th></tr></thead>
+                    <tbody>
+                        @forelse ($lowStockProducts as $product)
+                            <tr>
+                                <td><a href="{{ route('products.show', $product) }}">{{ $product->name }}</a></td>
+                                <td class="text-right stock-low">{{ App\Support\Format::quantity($product->stock_total) }} {{ $product->unit }}</td>
+                                <td class="text-right">{{ App\Support\Format::quantity($product->min_stock) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3" class="empty">Aucune alerte. 👍</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Derniers mouvements</h3>
+                    <a href="{{ route('stock.movements.index') }}" class="link-small">Historique →</a>
+                </div>
+                <table class="table">
+                    <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th class="text-right">Qté</th></tr></thead>
+                    <tbody>
+                        @forelse ($recentMovements as $movement)
+                            <tr>
+                                <td>{{ $movement->created_at->format('d/m H:i') }}</td>
+                                <td>{{ $movement->product->name }}</td>
+                                <td>{{ $movement->type->label() }}</td>
+                                <td class="text-right {{ $movement->quantity >= 0 ? 'qty-in' : 'qty-out' }}">{{ $movement->quantity > 0 ? '+' : '' }}{{ App\Support\Format::quantity($movement->quantity) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="empty">Aucun mouvement.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    @endcan
 
     <section class="card">
         <h3 class="card-title">Vos dernières connexions</h3>
         <div class="table-wrapper">
             <table class="table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Canal</th>
-                        <th>Adresse IP</th>
-                        <th>Résultat</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Date</th><th>Canal</th><th>Adresse IP</th><th>Résultat</th></tr></thead>
                 <tbody>
                     @forelse ($recentLogins as $login)
                         <tr>
                             <td>{{ $login->created_at->format('d/m/Y H:i') }}</td>
-                            <td>{{ $login->channel === \App\Enums\LoginChannel::Api ? 'Mobile / API' : 'Web' }}</td>
+                            <td>{{ $login->channel === App\Enums\LoginChannel::Api ? 'Mobile / API' : 'Web' }}</td>
                             <td>{{ $login->ip_address }}</td>
-                            <td>
-                                @if ($login->successful)
-                                    <span class="pill pill-success">Réussie</span>
-                                @else
-                                    <span class="pill pill-danger">Échouée</span>
-                                @endif
-                            </td>
+                            <td>@if ($login->successful)<span class="pill pill-success">Réussie</span>@else<span class="pill pill-danger">Échouée</span>@endif</td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="text-muted">Aucune connexion enregistrée.</td></tr>
+                        <tr><td colspan="4" class="empty">Aucune connexion enregistrée.</td></tr>
                     @endforelse
                 </tbody>
             </table>

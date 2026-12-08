@@ -9,8 +9,8 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | Phase | Module | État |
 |---|---|---|
 | 1 | Architecture, authentification et sécurité | ✅ Livrée |
-| 2 | Multi-entreprises et permissions | ⏳ |
-| 3 | Produits, catégories et stocks | ⏳ |
+| 2 | Multi-entreprises et permissions | ✅ Livrée |
+| 3 | Produits, catégories et stocks | ✅ Livrée |
 | 4 | Clients, fournisseurs et ventes | ⏳ |
 | 5 | Achats et facturation | ⏳ |
 | 6 | Caisse, banques et multidevises | ⏳ |
@@ -35,6 +35,12 @@ Créez la base MySQL `douk_business` (utf8mb4), renseignez `DB_*` et `SUPER_ADMI
 php artisan migrate
 php artisan db:seed
 php artisan serve
+```
+
+Facultatif, pour découvrir l'application avec une entreprise de démonstration (« Douk Démo », 8 produits, 2 dépôts) :
+
+```bash
+php artisan db:seed --class=DemoSeeder
 ```
 
 Ouvrez http://localhost:8000 et connectez-vous avec le compte super administrateur.
@@ -67,19 +73,40 @@ Le seeder ne modifie jamais un compte existant.
   - `GET /api/v1/auth/me`
   - `POST /api/v1/auth/logout`
 - **Interface** responsive : barre latérale (menu mobile), tableau de bord, pages d'erreur en français.
-- **Tests automatiques** : 27 tests.
+- **Tests automatiques** : 73 tests au total (phases 1 à 3).
+
+## Contenu de la phase 2 — Multi-entreprises et permissions
+
+- **Entreprises** : création (super administrateur), fiche complète (NIF, RCCM, coordonnées, devise), activation/désactivation sans perte de données.
+- **Changement d'entreprise** en un clic depuis l'en-tête ; chaque utilisateur ne voit que ses entreprises.
+- **Isolation des données** : chaque table métier porte `company_id` et est filtrée automatiquement (trait `BelongsToCompany`). Un produit d'une autre entreprise renvoie « 404 ».
+- **7 rôles par entreprise** : Propriétaire, Administrateur, Gérant, Comptable, Vendeur, Magasinier, Lecture seule. Un même utilisateur peut avoir un rôle différent dans chaque entreprise. La matrice des permissions est visible dans « Membres et rôles ».
+- **Membres** : ajout par e-mail (création du compte + lien pour choisir le mot de passe), changement de rôle, désactivation, retrait. Protections : au moins un propriétaire actif, seul un propriétaire nomme un propriétaire, on ne peut pas se retirer soi-même.
+- **Administration des comptes** (super administrateur) : création, modification, suspension (révoque aussi les jetons mobiles).
+
+## Contenu de la phase 3 — Produits, catégories et stocks
+
+- **Produits et services** : référence automatique (PRD-00001) ou manuelle, code-barres, catégorie, unité, prix d'achat/vente, TVA, seuil d'alerte, stock initial. Les services ne sont pas suivis en stock.
+- **Catégories** avec catégorie parente.
+- **Dépôts / magasins** : un « Dépôt principal » est créé automatiquement pour chaque entreprise.
+- **Mouvements de stock** : entrées, sorties, inventaires (quantité comptée → écart calculé), transferts entre dépôts. Stock négatif interdit par défaut. Historique non modifiable (qui, quand, solde après mouvement).
+- **Tableau de bord** : produits actifs, alertes de stock bas, valeur du stock, derniers mouvements.
+- **API mobile** : `GET /api/v1/companies`, puis avec l'en-tête `X-Company-Id` : `GET /api/v1/products?q=…` (recherche nom, référence, code-barres) et `GET /api/v1/products/{id}` (stock par dépôt).
+- Saisie des nombres à la française acceptée (`12 500`, `40,5`) ; affichage `1 500 XOF`.
 
 ## Structure
 
 ```
 app/
-  Enums/                 UserStatus, LoginChannel
-  Http/Controllers/      Auth/, Api/V1/, Admin/, Company/, Sales/, Purchases/, Inventory/, Finance/, HR/
-  Http/Middleware/       SecurityHeaders, EnsureUserIsActive, SetLocale
-  Http/Requests/Auth/    validation des formulaires
-  Models/                User, LoginActivity
-  Policies/              UserPolicy
-  Services/              AuthService
+  Enums/                 UserStatus, LoginChannel, CompanyRole, Permission, ProductType, StockMovementType
+  Http/Controllers/      Auth/, Api/V1/, Admin/, Company/, Inventory/, (Sales/, Purchases/, Finance/, HR/ à venir)
+  Http/Middleware/       SecurityHeaders, EnsureUserIsActive, SetLocale, SetCurrentCompany
+  Http/Requests/         validation des formulaires par module
+  Models/                User, Company, CompanyMembership, Category, Product, Warehouse, StockLevel, StockMovement…
+  Models/Concerns/       BelongsToCompany (isolation automatique par entreprise)
+  Policies/              UserPolicy, CompanyPolicy
+  Services/              AuthService, StockService
+  Support/               CurrentCompany (entreprise active), Format (nombres et montants)
 config/douk.php          paramètres propres à l'application
 lang/fr/                 traductions françaises
 public/css, public/js    interface (aucune compilation nécessaire)

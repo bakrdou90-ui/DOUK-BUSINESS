@@ -135,3 +135,90 @@ h1, h2, h3 { margin: 0 0 .5rem; line-height: 1.25; }
     .grid-4 { grid-template-columns: 1fr; }
     .card { padding: 1.1rem; }
 }
+
+/* ---------- Phase 2-3 : composants ERP ---------- */
+.required { color: var(--danger); }
+.text-right { text-align: right !important; }
+.inline { display: inline; }
+.empty { text-align: center !important; color: var(--muted); padding: 2rem 1rem !important; white-space: normal !important; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; background: #f1f5f9; padding: .1rem .35rem; border-radius: 4px; }
+
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.page-header h2 { font-size: 1.35rem; margin: 0; }
+.page-header p { margin: .25rem 0 0; }
+.page-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.welcome { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.welcome h2, .welcome p { margin: 0; }
+
+.btn-sm { padding: .35rem .7rem; font-size: .82rem; }
+.btn-light { background: #fff; border-color: var(--border); color: var(--text); }
+.btn-light:hover { background: #f8fafc; text-decoration: none; }
+.btn-link { background: none; color: var(--muted); }
+.btn-danger-light { background: var(--danger-soft); color: var(--danger); }
+.btn-danger-light:hover { background: #fecaca; }
+.actions { display: flex; gap: .35rem; justify-content: flex-end; }
+.danger-zone { text-align: right; }
+
+.alert-info { background: var(--primary-soft); color: var(--primary-dark); }
+
+.pill-info { background: var(--primary-soft); color: var(--primary-dark); margin-left: .35rem; }
+.pill-warning { background: #fef3c7; color: #b45309; }
+.pill-muted { background: #f1f5f9; color: var(--muted); }
+.check { color: var(--success); font-weight: 700; }
+.stock-low { color: #b45309; font-weight: 700; }
+.qty-in { color: var(--success); font-weight: 600; }
+.qty-out { color: var(--danger); font-weight: 600; }
+.table-compact th, .table-compact td { padding: .4rem .5rem; font-size: .82rem; }
+.text-center { text-align: center !important; }
+
+.search-bar { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.search-bar .input[type=search] { flex: 1; min-width: 200px; }
+.input-auto { width: auto; }
+
+.form-section { font-size: .95rem; color: var(--primary-dark); margin: .5rem 0 0; padding-bottom: .4rem; border-bottom: 1px solid var(--border); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+.form-grid .span-2 { grid-column: span 2; }
+.form-narrow { max-width: 620px; }
+.form-actions { display: flex; justify-content: flex-end; gap: .5rem; padding-top: .5rem; }
+.field .checkbox { margin-top: .4rem; }
+[hidden] { display: none !important; }
+
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-sidebar { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); align-items: start; }
+.stat-link { color: inherit; transition: border-color .15s; }
+.stat-link:hover { text-decoration: none; border-color: var(--primary); }
+
+.details { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; margin: 0; }
+.details dt { color: var(--muted); }
+.details dd { margin: 0; }
+
+.pagination { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; font-size: .88rem; }
+.pagination .page { padding: .4rem .8rem; border: 1px solid var(--border); border-radius: 6px; }
+.pagination .page.disabled { color: var(--muted); opacity: .6; }
+.page-info { color: var(--muted); }
+
+.nav-section { margin: .9rem .75rem .3rem; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: #64748b; }
+.nav-section:first-child { margin-top: .25rem; }
+
+.company-menu { position: relative; }
+.company-button { display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--border); background: #f8fafc; border-radius: 8px; padding: .3rem .8rem; cursor: pointer; font: inherit; color: var(--text); line-height: 1.2; }
+.company-button strong { font-size: .9rem; }
+.company-label { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.company-menu.open .dropdown { display: block; }
+.dropdown-left { right: auto; left: 0; }
+.dropdown-item-neutral { color: var(--text); }
+.dropdown-item-neutral:hover { background: #f1f5f9; }
+.dropdown-item.current { font-weight: 700; }
+
+@media (max-width: 1100px) {
+    .grid-2, .grid-sidebar { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .span-2 { grid-column: auto; }
+    .company-label { display: none; }
+    .page-title { display: none; }
+    .topbar { justify-content: space-between; }
+}

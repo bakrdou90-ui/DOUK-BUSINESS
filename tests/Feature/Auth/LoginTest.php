@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Company;
 use App\Models\LoginActivity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -70,7 +71,8 @@ class LoginTest extends TestCase
     public function test_suspended_user_is_logged_out_on_next_request(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($user)->get('/dashboard')->assertOk();
+        Company::factory()->withMember($user)->create();
+        $this->actingAs($user->fresh())->get('/dashboard')->assertOk();
 
         $user->forceFill(['status' => 'suspended'])->save();
 
@@ -95,11 +97,13 @@ class LoginTest extends TestCase
     public function test_dashboard_is_displayed_for_authenticated_user(): void
     {
         $user = User::factory()->create(['name' => 'Bakr Douk']);
+        Company::factory()->withMember($user)->create(['name' => 'Douk SARL']);
 
-        $this->actingAs($user)->get('/dashboard')
+        $this->actingAs($user->fresh())->get('/dashboard')
             ->assertOk()
             ->assertSee('Bonjour Bakr Douk')
-            ->assertSee('BD');
+            ->assertSee('BD')
+            ->assertSee('Douk SARL');
     }
 
     public function test_authenticated_user_is_redirected_away_from_login(): void

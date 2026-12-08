@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Enums\Permission;
 use App\Models\User;
+use App\Support\CurrentCompany;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -16,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->scoped(CurrentCompany::class);
     }
 
     public function boot(): void
@@ -29,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        Paginator::defaultView('partials.pagination');
+        Paginator::defaultSimpleView('partials.pagination');
+
         // Politique de mot de passe : 8 caractères minimum, plus stricte en production.
         Password::defaults(function () {
             $rule = Password::min(8)->letters()->numbers();
@@ -40,6 +46,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Le super administrateur a accès à tout.
         Gate::before(fn (User $user) => $user->isSuperAdmin() ? true : null);
+
+        // Une « gate » par permission, évaluée dans l'entreprise active : @can('products.manage')
+        foreach (Permission::cases() as $permission) {
+            Gate::define($permission->value, fn (User $user) => $user->hasPermission($permission, app(CurrentCompany::class)->get()));
+        }
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

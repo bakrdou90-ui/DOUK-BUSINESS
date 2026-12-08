@@ -46,6 +46,27 @@
         });
     });
 
+    // Confirmation avant les actions sensibles : <form data-confirm="Message ?">
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!window.confirm(form.getAttribute('data-confirm'))) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        });
+    });
+
+    // Fiche produit : masque la partie stock pour un service
+    var typeSelect = document.querySelector('[data-product-type]');
+    if (typeSelect) {
+        var toggleStock = function () {
+            var isService = typeSelect.value === 'service';
+            document.querySelectorAll('[data-stock-only]').forEach(function (el) { el.hidden = isService; });
+        };
+        typeSelect.addEventListener('change', toggleStock);
+        toggleStock();
+    }
+
     // Empêche le double envoi des formulaires
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function () {
