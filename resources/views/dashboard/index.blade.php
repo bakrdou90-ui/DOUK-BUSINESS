@@ -19,6 +19,25 @@
         @endcan
     </section>
 
+    @if ($onboarding)
+        @php($doneCount = collect($onboarding)->where('done', true)->count())
+        <section class="card onboarding">
+            <div class="card-header">
+                <h3 class="card-title">Bien démarrer avec {{ $company->name }}</h3>
+                <span class="text-muted">{{ $doneCount }} / {{ count($onboarding) }} étapes</span>
+            </div>
+            <ol class="checklist">
+                @foreach ($onboarding as $i => $step)
+                    <li @class(['done' => $step['done']])>
+                        <span class="step">{{ $step['done'] ? '✓' : $i + 1 }}</span>
+                        <span class="text">{{ $step['label'] }}</span>
+                        @unless ($step['done'])<a href="{{ $step['url'] }}" class="link-small">Commencer →</a>@endunless
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
+
     <section class="grid grid-4">
         <a href="{{ route('companies.index') }}" class="card stat stat-link">
             <span class="stat-label">Entreprises accessibles</span>
@@ -53,7 +72,7 @@
                     <h3 class="card-title">Produits en stock bas</h3>
                     <a href="{{ route('products.index', ['filter' => 'low']) }}" class="link-small">Voir tout →</a>
                 </div>
-                <table class="table">
+                <table class="table table-stack">
                     <thead><tr><th>Produit</th><th class="text-right">Stock</th><th class="text-right">Seuil</th></tr></thead>
                     <tbody>
                         @forelse ($lowStockProducts as $product)
@@ -74,12 +93,12 @@
                     <h3 class="card-title">Derniers mouvements</h3>
                     <a href="{{ route('stock.movements.index') }}" class="link-small">Historique →</a>
                 </div>
-                <table class="table">
+                <table class="table table-stack">
                     <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th class="text-right">Qté</th></tr></thead>
                     <tbody>
                         @forelse ($recentMovements as $movement)
                             <tr>
-                                <td>{{ $movement->created_at->format('d/m H:i') }}</td>
+                                <td>{{ App\Support\Format::datetime($movement->created_at, 'd/m H:i') }}</td>
                                 <td>{{ $movement->product->name }}</td>
                                 <td>{{ $movement->type->label() }}</td>
                                 <td class="text-right {{ $movement->quantity >= 0 ? 'qty-in' : 'qty-out' }}">{{ $movement->quantity > 0 ? '+' : '' }}{{ App\Support\Format::quantity($movement->quantity) }}</td>
@@ -96,12 +115,12 @@
     <section class="card">
         <h3 class="card-title">Vos dernières connexions</h3>
         <div class="table-wrapper">
-            <table class="table">
+            <table class="table table-stack">
                 <thead><tr><th>Date</th><th>Canal</th><th>Adresse IP</th><th>Résultat</th></tr></thead>
                 <tbody>
                     @forelse ($recentLogins as $login)
                         <tr>
-                            <td>{{ $login->created_at->format('d/m/Y H:i') }}</td>
+                            <td>{{ App\Support\Format::datetime($login->created_at) }}</td>
                             <td>{{ $login->channel === App\Enums\LoginChannel::Api ? 'Mobile / API' : 'Web' }}</td>
                             <td>{{ $login->ip_address }}</td>
                             <td>@if ($login->successful)<span class="pill pill-success">Réussie</span>@else<span class="pill pill-danger">Échouée</span>@endif</td>

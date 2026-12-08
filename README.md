@@ -73,7 +73,7 @@ Le seeder ne modifie jamais un compte existant.
   - `GET /api/v1/auth/me`
   - `POST /api/v1/auth/logout`
 - **Interface** responsive : barre latérale (menu mobile), tableau de bord, pages d'erreur en français.
-- **Tests automatiques** : 92 tests au total, validés sur MySQL 8.4 et SQLite.
+- **Tests automatiques** : 109 tests au total, validés sur MySQL 8.4 et SQLite.
 
 ## Contenu de la phase 2 — Multi-entreprises et permissions
 
@@ -93,6 +93,16 @@ Le seeder ne modifie jamais un compte existant.
 - **Tableau de bord** : produits actifs, alertes de stock bas, valeur du stock, derniers mouvements.
 - **API mobile** : `GET /api/v1/companies`, puis avec l'en-tête `X-Company-Id` : `GET /api/v1/products?q=…` (recherche nom, référence, code-barres) et `GET /api/v1/products/{id}` (stock par dépôt).
 - Saisie des nombres à la française acceptée (`12 500`, `40,5`) ; affichage `1 500 XOF`.
+
+## Finitions (avant la phase 4)
+
+- **Mon profil** : modifier nom, e-mail, téléphone ; changer le mot de passe ; fermer les autres sessions ; déconnecter un appareil mobile.
+- **Fuseau horaire par entreprise** (par défaut `Africa/Dakar`) : toutes les dates sont affichées à l'heure locale de l'entreprise.
+- **Import / export CSV (Excel)** des produits : modèle téléchargeable, rapport d'erreurs ligne par ligne, import « tout ou rien ». Export des mouvements de stock avec les filtres actifs.
+- **Listes** : tri par colonne (nom, référence, prix, stock), choix 20 / 50 / 100 lignes par page.
+- **Mobile** : les tableaux deviennent des fiches lisibles sur téléphone.
+- **Tableau de bord** : guide de démarrage pour une nouvelle entreprise ; pastille « stock bas » dans le menu.
+- Messages refermables, protection contre le double envoi des formulaires, accessibilité clavier, impression propre.
 
 ## Architecture (refonte avant la phase 4)
 

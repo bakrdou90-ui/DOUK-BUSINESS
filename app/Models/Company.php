@@ -23,7 +23,7 @@ class Company extends Model
 
     protected $fillable = [
         'name', 'legal_name', 'tax_id', 'registration_number', 'email', 'phone',
-        'address', 'city', 'country', 'currency', 'is_active',
+        'address', 'city', 'country', 'currency', 'timezone', 'is_active',
     ];
 
     protected function casts(): array
@@ -36,6 +36,7 @@ class Company extends Model
         static::creating(function (Company $company) {
             $company->slug ??= static::uniqueSlug($company->name);
             $company->currency ??= config('douk.default_currency');
+            $company->timezone ??= config('douk.default_timezone');
         });
 
         // Chaque nouvelle entreprise reçoit un dépôt principal.

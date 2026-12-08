@@ -20,12 +20,12 @@
         </x-search>
 
         <div class="table-wrapper">
-            <table class="table">
+            <table class="table table-stack">
                 <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Élément</th><th>Détail des changements</th></tr></thead>
                 <tbody>
                     @forelse ($logs as $log)
                         <tr>
-                            <td>{{ $log->created_at->format('d/m/Y H:i') }}</td>
+                            <td>{{ App\Support\Format::datetime($log->created_at) }}</td>
                             <td>{{ $log->user?->name ?? 'Système' }}</td>
                             <td><span @class(['pill', 'pill-success' => $log->event === 'created', 'pill-info' => $log->event === 'updated', 'pill-danger' => $log->event === 'deleted'])>{{ $log->eventLabel() }}</span></td>
                             <td><small class="text-muted">{{ $log->subjectName() }}</small><br><strong>{{ $log->subject_label }}</strong></td>

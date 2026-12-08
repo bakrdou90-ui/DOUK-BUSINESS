@@ -13,7 +13,7 @@
             <x-input name="name" label="Nom complet" :value="$user->name" required />
             <x-input name="email" type="email" label="E-mail" :value="$user->email" required />
             <x-input name="phone" label="Téléphone" :value="$user->phone" />
-            <x-select name="locale" label="Langue" :options="['fr' => 'Français', 'en' => 'English']" :value="$user->locale ?? 'fr'" required />
+            <input type="hidden" name="locale" value="fr">
             <x-input name="password" type="password" label="Mot de passe" :required="! $user->exists" autocomplete="new-password"
                      :hint="$user->exists ? 'Laisser vide pour ne pas le changer.' : '8 caractères minimum, avec lettres et chiffres.'" />
             <x-input name="password_confirmation" type="password" label="Confirmer le mot de passe" autocomplete="new-password" />

@@ -28,6 +28,7 @@ class CompanyRequest extends FormRequest
             'city' => ['nullable', 'string', 'max:100'],
             'country' => ['nullable', 'string', 'size:2'],
             'currency' => ['required', 'string', 'size:3', Rule::in(array_keys(config('douk.currencies')))],
+            'timezone' => ['required', Rule::in(array_keys(config('douk.timezones')))],
             'is_active' => ['sometimes', 'boolean'],
             'owner_email' => ['nullable', 'email', Rule::exists('users', 'email')],
         ];
@@ -43,6 +44,7 @@ class CompanyRequest extends FormRequest
             'city' => 'ville',
             'country' => 'pays',
             'currency' => 'devise',
+            'timezone' => 'fuseau horaire',
             'owner_email' => 'e-mail du propriétaire',
         ];
     }
@@ -52,6 +54,7 @@ class CompanyRequest extends FormRequest
         $this->merge([
             'country' => $this->country ? strtoupper($this->country) : null,
             'currency' => strtoupper((string) $this->currency),
+            'timezone' => $this->timezone ?: config('douk.default_timezone'),
             'owner_email' => $this->owner_email ? strtolower($this->owner_email) : null,
         ]);
     }

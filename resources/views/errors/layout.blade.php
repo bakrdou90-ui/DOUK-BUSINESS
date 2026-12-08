@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Erreur @yield('code') · {{ config('douk.name') }}</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <meta name="theme-color" content="#1d4ed8">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body class="guest">

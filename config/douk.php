@@ -6,7 +6,25 @@ return [
     */
     'name' => env('APP_NAME', 'DOUK BUSINESS'),
 
-    'locales' => ['fr', 'en'],
+    // Langues de l'interface (le français est la seule traduction complète pour l'instant).
+    'locales' => ['fr'],
+
+    // Fuseau horaire par défaut des entreprises (les dates sont stockées en UTC et affichées dans ce fuseau).
+    'default_timezone' => env('DEFAULT_TIMEZONE', 'Africa/Dakar'),
+    'timezones' => [
+        'Africa/Dakar' => 'Dakar, Bamako, Conakry, Ouagadougou (GMT)',
+        'Africa/Abidjan' => 'Abidjan, Lomé, Accra (GMT)',
+        'Africa/Lagos' => 'Lagos, Douala, Kinshasa, Niamey, Cotonou (GMT+1)',
+        'Africa/Casablanca' => 'Casablanca, Rabat (Maroc)',
+        'Africa/Algiers' => 'Alger, Tunis (GMT+1)',
+        'Africa/Lubumbashi' => 'Lubumbashi, Bujumbura, Kigali (GMT+2)',
+        'Indian/Antananarivo' => 'Antananarivo, Comores (GMT+3)',
+        'Indian/Mauritius' => 'Maurice (GMT+4)',
+        'Europe/Paris' => 'Paris, Bruxelles, Genève',
+        'America/Montreal' => 'Montréal, Québec',
+        'America/Port-au-Prince' => 'Port-au-Prince (Haïti)',
+        'UTC' => 'UTC',
+    ],
 
     // Devise par défaut des nouvelles entreprises et devises proposées.
     'default_currency' => env('DEFAULT_CURRENCY', 'XOF'),

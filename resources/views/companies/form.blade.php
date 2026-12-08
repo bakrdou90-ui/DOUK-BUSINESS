@@ -24,6 +24,7 @@
             <x-input name="address" label="Adresse" :value="$company->address" />
             <x-input name="city" label="Ville" :value="$company->city" />
             <x-input name="country" label="Pays (code ISO, ex. SN, CI, MA, FR)" :value="$company->country" maxlength="2" />
+            <x-select name="timezone" label="Fuseau horaire" :options="config('douk.timezones')" :value="$company->timezone ?? config('douk.default_timezone')" required />
             <x-select name="currency" label="Devise principale" :options="collect(config('douk.currencies'))->mapWithKeys(fn ($l, $c) => [$c => $c.' — '.$l])->all()" :value="$company->currency" required />
         </div>
 

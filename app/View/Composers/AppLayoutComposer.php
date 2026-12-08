@@ -2,7 +2,9 @@
 
 namespace App\View\Composers;
 
+use App\Enums\Permission;
 use App\Models\Company;
+use App\Models\Product;
 use App\Models\User;
 use App\Support\CurrentCompany;
 use Illuminate\Support\Facades\Request;
@@ -37,11 +39,28 @@ class AppLayoutComposer
     }
 
     /**
+     * Compteurs du menu (une requête légère chacun, seulement si l'utilisateur y a accès).
+     *
+     * @return array<string, array{count: int, title: string}>
+     */
+    private function badges(User $user, ?Company $company): array
+    {
+        if (! $company || ! $user->hasPermission(Permission::StockView, $company)) {
+            return [];
+        }
+
+        $low = Product::lowStock()->count();
+
+        return ['low_stock' => ['count' => $low, 'title' => "{$low} produit(s) en stock bas"]];
+    }
+
+    /**
      * @return array<string, list<array<string, mixed>>>
      */
     private function navigation(User $user, ?Company $company): array
     {
         $sections = [];
+        $badges = $this->badges($user, $company);
 
         foreach (config('navigation') as $section => $items) {
             $visible = array_values(array_filter($items, function (array $item) use ($user, $company) {
@@ -61,6 +80,8 @@ class AppLayoutComposer
             if ($visible !== []) {
                 $sections[$section] = array_map(fn (array $item) => $item + [
                     'is_active' => isset($item['active']) && Request::routeIs($item['active']),
+                    'count' => isset($item['badge']) ? ($badges[$item['badge']]['count'] ?? 0) : 0,
+                    'count_title' => isset($item['badge']) ? ($badges[$item['badge']]['title'] ?? '') : '',
                 ], $visible);
             }
         }

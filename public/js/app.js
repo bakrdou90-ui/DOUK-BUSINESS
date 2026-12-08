@@ -67,6 +67,40 @@
         toggleStock();
     }
 
+    // Tableaux en cartes sur mobile : chaque cellule reçoit le titre de sa colonne
+    document.querySelectorAll('table.table-stack').forEach(function (table) {
+        var labels = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+            return th.textContent.replace(/[▲▼]/g, '').trim();
+        });
+        table.querySelectorAll('tbody tr').forEach(function (row) {
+            Array.prototype.forEach.call(row.children, function (cell, i) {
+                if (!cell.hasAttribute('data-label') && labels[i] && !cell.hasAttribute('colspan')) {
+                    cell.setAttribute('data-label', labels[i]);
+                }
+            });
+        });
+    });
+
+    // Listes déroulantes qui relancent la recherche immédiatement (ex. nombre de lignes)
+    document.querySelectorAll('[data-autosubmit]').forEach(function (select) {
+        select.addEventListener('change', function () { select.form.submit(); });
+    });
+
+    // Messages : bouton de fermeture, disparition automatique des confirmations
+    document.querySelectorAll('.alert').forEach(function (alert) {
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'alert-close';
+        close.setAttribute('aria-label', 'Fermer le message');
+        close.textContent = '×';
+        close.addEventListener('click', function () { alert.remove(); });
+        alert.appendChild(close);
+        if (alert.classList.contains('alert-success')) {
+            setTimeout(function () { alert.classList.add('alert-hide'); }, 6000);
+            setTimeout(function () { alert.remove(); }, 6600);
+        }
+    });
+
     // Empêche le double envoi des formulaires
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function () {

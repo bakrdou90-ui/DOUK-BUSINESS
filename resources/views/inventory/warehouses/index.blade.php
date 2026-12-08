@@ -10,7 +10,7 @@
     </x-page-header>
 
     <section class="card">
-        <table class="table">
+        <table class="table table-stack">
             <thead><tr><th>Code</th><th>Nom</th><th>Adresse</th><th class="text-right">Produits en stock</th><th>État</th><th class="text-right">Actions</th></tr></thead>
             <tbody>
                 @foreach ($warehouses as $warehouse)

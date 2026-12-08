@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · {{ config('douk.name') }}</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <meta name="theme-color" content="#1d4ed8">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body class="app">
+    <a href="#contenu" class="skip-link">Aller au contenu</a>
 
 
     <aside class="sidebar" id="sidebar">
@@ -29,6 +32,7 @@
                         <a href="{{ route($item['route']) }}" @class(['nav-link', 'active' => $item['is_active']])>
                             <span class="nav-icon" aria-hidden="true">{{ $item['icon'] }}</span>
                             <span>{{ $item['label'] }}</span>
+                            @if (! empty($item['count']))<span class="nav-count" title="{{ $item['count_title'] ?? '' }}">{{ $item['count'] }}</span>@endif
                         </a>
                     @endif
                 @endforeach
@@ -76,6 +80,7 @@
                         <small>{{ auth()->user()->email }}</small>
                         @if ($layoutRole)<small>{{ $layoutRole }}</small>@endif
                     </div>
+                    <a href="{{ route('profile.edit') }}" class="dropdown-item dropdown-item-neutral" role="menuitem">Mon profil</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="dropdown-item" role="menuitem">Se déconnecter</button>
@@ -84,7 +89,7 @@
             </div>
         </header>
 
-        <main class="content">
+        <main class="content" id="contenu" tabindex="-1">
             @if (session('status'))
                 <div class="alert alert-success" role="status">{{ session('status') }}</div>
             @endif

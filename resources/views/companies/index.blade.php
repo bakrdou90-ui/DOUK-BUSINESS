@@ -13,7 +13,7 @@
         <x-search placeholder="Nom de l'entreprise…" />
 
         <div class="table-wrapper">
-            <table class="table">
+            <table class="table table-stack">
                 <thead>
                     <tr>
                         <th>Entreprise</th>

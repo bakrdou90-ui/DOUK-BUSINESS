@@ -4,6 +4,7 @@
 
 @section('content')
     <x-page-header title="Mouvements de stock" subtitle="Historique complet des entrées, sorties, inventaires et transferts.">
+        <a href="{{ route('stock.movements.export', request()->query()) }}" class="btn btn-light">⬇ Exporter</a>
         @can('stock.manage')
             <a href="{{ route('stock.movements.create') }}" class="btn btn-primary">+ Mouvement</a>
             <a href="{{ route('stock.transfer.create') }}" class="btn btn-light">Transfert</a>
@@ -23,6 +24,7 @@
             </select>
             <input type="date" name="from" value="{{ request('from') }}" class="input input-auto" aria-label="Du">
             <input type="date" name="to" value="{{ request('to') }}" class="input input-auto" aria-label="Au">
+            <x-per-page />
             <button type="submit" class="btn btn-light">Filtrer</button>
             @if (request()->query())<a href="{{ route('stock.movements.index') }}" class="btn btn-link">Réinitialiser</a>@endif
         </form>

@@ -11,7 +11,7 @@
 
     <section class="card">
         <div class="table-wrapper">
-            <table class="table">
+            <table class="table table-stack">
                 <thead>
                     <tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Accès</th><th>Dernière connexion</th><th class="text-right">Actions</th></tr>
                 </thead>
@@ -28,7 +28,7 @@
                                     <span class="pill pill-danger">Désactivé</span>
                                 @endif
                             </td>
-                            <td>{{ $member->last_login_at?->format('d/m/Y H:i') ?? 'Jamais' }}</td>
+                            <td>{{ $member->last_login_at ? App\Support\Format::datetime($member->last_login_at) : 'Jamais' }}</td>
                             <td class="text-right actions">
                                 @can('members.manage')
                                     <a href="{{ route('members.edit', $member->pivot->id) }}" class="btn btn-light btn-sm">Modifier</a>

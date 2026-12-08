@@ -1,5 +1,5 @@
 <div class="table-wrapper">
-    <table class="table">
+    <table class="table table-stack">
         <thead>
             <tr>
                 <th>Date</th>
@@ -10,7 +10,7 @@
         <tbody>
             @forelse ($movements as $movement)
                 <tr>
-                    <td>{{ $movement->created_at->format('d/m/Y H:i') }}</td>
+                    <td>{{ App\Support\Format::datetime($movement->created_at) }}</td>
                     @if ($showProduct ?? true)
                         <td><a href="{{ route('products.show', $movement->product_id) }}">{{ $movement->product->name }}</a></td>
                     @endif

@@ -20,7 +20,8 @@ class ProductController extends Controller
         $this->authorize('viewAny', Product::class);
 
         return view('products.index', [
-            'products' => $search->apply($request->only(['q', 'category', 'filter']))->paginate(20)->withQueryString(),
+            'products' => $search->apply($request->only(['q', 'category', 'filter', 'sort', 'dir']))
+                ->paginate($this->perPage($request))->withQueryString(),
             'categories' => Category::orderBy('name')->pluck('name', 'id'),
         ]);
     }

@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Carbon;
+
 /**
  * Formatage des nombres à la française : 1 234 567,89
  */
@@ -17,6 +19,23 @@ class Format
         $formatted = number_format((float) $value, 3, ',', ' ');
 
         return rtrim(rtrim($formatted, '0'), ',');
+    }
+
+    /** Fuseau d'affichage : celui de l'entreprise active, sinon celui par défaut. */
+    public static function timezone(): string
+    {
+        return app(CurrentCompany::class)->get()?->timezone ?: config('douk.default_timezone');
+    }
+
+    /** Date et heure locales de l'entreprise : 08/12/2026 18:42 */
+    public static function datetime(?\DateTimeInterface $value, string $format = 'd/m/Y H:i'): string
+    {
+        return $value ? Carbon::instance($value)->setTimezone(self::timezone())->format($format) : '—';
+    }
+
+    public static function date(?\DateTimeInterface $value): string
+    {
+        return self::datetime($value, 'd/m/Y');
     }
 
     public static function money(float|int|string|null $value, ?string $currency = null): string

@@ -13,6 +13,7 @@ use App\Enums\Permission;
 | phase       phase de livraison prévue (pour les modules à venir)
 | scope       'company' (entreprise active requise, par défaut) ou 'global'
 | super_admin réservé au super administrateur
+| badge       compteur affiché à droite (clé calculée dans AppLayoutComposer::badges())
 */
 return [
     'Général' => [
@@ -21,7 +22,7 @@ return [
         ['label' => 'Membres et rôles', 'route' => 'members.index', 'icon' => '👥', 'permission' => Permission::MembersView, 'active' => 'members.*'],
     ],
     'Produits et stocks' => [
-        ['label' => 'Produits', 'route' => 'products.index', 'icon' => '📦', 'permission' => Permission::ProductsView, 'active' => 'products.*'],
+        ['label' => 'Produits', 'route' => 'products.index', 'icon' => '📦', 'permission' => Permission::ProductsView, 'active' => 'products.*', 'badge' => 'low_stock'],
         ['label' => 'Catégories', 'route' => 'categories.index', 'icon' => '🏷', 'permission' => Permission::ProductsView, 'active' => 'categories.*'],
         ['label' => 'Mouvements de stock', 'route' => 'stock.movements.index', 'icon' => '⇄', 'permission' => Permission::StockView, 'active' => 'stock.*'],
         ['label' => 'Dépôts', 'route' => 'warehouses.index', 'icon' => '🏬', 'permission' => Permission::StockView, 'active' => 'warehouses.*'],

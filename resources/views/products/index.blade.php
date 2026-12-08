@@ -4,7 +4,9 @@
 
 @section('content')
     <x-page-header title="Produits et services" subtitle="Catalogue de {{ $currentCompany->name }}.">
-        @can('products.manage')
+        <a href="{{ route('products.export', request()->query()) }}" class="btn btn-light">⬇ Exporter</a>
+        @can('create', App\Models\Product::class)
+            <a href="{{ route('products.import') }}" class="btn btn-light">⬆ Importer</a>
             <a href="{{ route('products.create') }}" class="btn btn-primary">+ Nouveau produit</a>
         @endcan
     </x-page-header>
@@ -17,20 +19,26 @@
                     <option value="{{ $id }}" @selected(request('category') == $id)>{{ $name }}</option>
                 @endforeach
             </select>
+            <input type="hidden" name="sort" value="{{ request('sort') }}"><input type="hidden" name="dir" value="{{ request('dir') }}">
             <select name="filter" class="input input-auto" aria-label="Filtre">
                 <option value="">Actifs</option>
                 <option value="low" @selected(request('filter') === 'low')>Stock bas</option>
                 <option value="inactive" @selected(request('filter') === 'inactive')>Désactivés</option>
                 <option value="all" @selected(request('filter') === 'all')>Tous</option>
             </select>
+            <x-per-page />
         </x-search>
 
         <div class="table-wrapper">
-            <table class="table">
+            <table class="table table-stack">
                 <thead>
                     <tr>
-                        <th>Référence</th><th>Produit</th><th>Catégorie</th>
-                        <th class="text-right">Prix de vente</th><th class="text-right">Stock</th><th>État</th>
+                        <th><x-sort-link column="sku" label="Référence" /></th>
+                        <th><x-sort-link column="name" label="Produit" default /></th>
+                        <th>Catégorie</th>
+                        <th class="text-right"><x-sort-link column="sale_price" label="Prix de vente" /></th>
+                        <th class="text-right"><x-sort-link column="stock" label="Stock" /></th>
+                        <th>État</th>
                     </tr>
                 </thead>
                 <tbody>

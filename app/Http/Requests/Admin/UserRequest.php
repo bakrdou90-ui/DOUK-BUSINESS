@@ -33,7 +33,7 @@ class UserRequest extends FormRequest
     {
         $this->merge([
             'email' => strtolower(trim((string) $this->email)),
-            'locale' => $this->locale ?: 'fr',
+            'locale' => $this->input('locale') ?: 'fr',
             'status' => $this->status ?: UserStatus::Active->value,
         ]);
     }

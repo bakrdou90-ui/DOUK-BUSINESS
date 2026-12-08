@@ -7,7 +7,7 @@
 
     <div class="grid grid-sidebar">
         <section class="card">
-            <table class="table">
+            <table class="table table-stack">
                 <thead><tr><th>Nom</th><th>Catégorie parente</th><th class="text-right">Produits</th><th class="text-right">Actions</th></tr></thead>
                 <tbody>
                     @forelse ($categories as $category)

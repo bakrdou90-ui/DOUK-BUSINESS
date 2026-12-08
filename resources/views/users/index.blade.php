@@ -10,7 +10,7 @@
     <section class="card">
         <x-search placeholder="Nom ou e-mail…" />
         <div class="table-wrapper">
-            <table class="table">
+            <table class="table table-stack">
                 <thead>
                     <tr><th>Nom</th><th>E-mail</th><th>Entreprises</th><th>Statut</th><th>Dernière connexion</th><th class="text-right">Actions</th></tr>
                 </thead>
@@ -30,7 +30,7 @@
                                     <span class="pill pill-danger">Suspendu</span>
                                 @endif
                             </td>
-                            <td>{{ $user->last_login_at?->format('d/m/Y H:i') ?? 'Jamais' }}</td>
+                            <td>{{ $user->last_login_at ? App\Support\Format::datetime($user->last_login_at) : 'Jamais' }}</td>
                             <td class="text-right"><a href="{{ route('admin.users.edit', $user) }}" class="btn btn-light btn-sm">Modifier</a></td>
                         </tr>
                     @empty

@@ -10,9 +10,13 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Warehouse;
 use App\Services\StockService;
+use App\Support\Csv;
+use App\Support\Format;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StockMovementController extends Controller
 {
@@ -22,16 +26,7 @@ class StockMovementController extends Controller
     {
         $this->authorize('viewAny', StockMovement::class);
 
-        $movements = StockMovement::query()
-            ->with(['product', 'warehouse', 'user'])
-            ->when($request->filled('product'), fn ($q) => $q->where('product_id', $request->integer('product')))
-            ->when($request->filled('warehouse'), fn ($q) => $q->where('warehouse_id', $request->integer('warehouse')))
-            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
-            ->when($request->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', $request->date('from')))
-            ->when($request->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', $request->date('to')))
-            ->latest('created_at')->latest('id')
-            ->paginate(30)
-            ->withQueryString();
+        $movements = $this->filtered($request)->with(['product', 'warehouse', 'user'])->paginate($this->perPage($request))->withQueryString();
 
         return view('inventory.movements.index', [
             'movements' => $movements,
@@ -87,6 +82,36 @@ class StockMovementController extends Controller
         );
 
         return redirect()->route('products.show', $product)->with('status', 'Transfert enregistré.');
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', StockMovement::class);
+
+        $rows = (function () use ($request) {
+            foreach ($this->filtered($request)->with(['product', 'warehouse', 'user'])->lazy(500) as $m) {
+                yield [
+                    Format::datetime($m->created_at), $m->product->sku, $m->product->name, $m->warehouse->name,
+                    $m->type->label(), (float) $m->quantity, (float) $m->balance_after, $m->unit_cost !== null ? (float) $m->unit_cost : '',
+                    $m->reference, $m->note, $m->user?->name,
+                ];
+            }
+        })();
+
+        return Csv::download('mouvements-stock-'.now()->format('Y-m-d').'.csv',
+            ['Date', 'Référence produit', 'Produit', 'Dépôt', 'Type', 'Quantité', 'Solde après', 'Coût unitaire', 'Référence', 'Note', 'Utilisateur'],
+            $rows);
+    }
+
+    private function filtered(Request $request): Builder
+    {
+        return StockMovement::query()
+            ->when($request->filled('product'), fn ($q) => $q->where('product_id', $request->integer('product')))
+            ->when($request->filled('warehouse'), fn ($q) => $q->where('warehouse_id', $request->integer('warehouse')))
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', $request->date('from')))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', $request->date('to')))
+            ->latest('created_at')->latest('id');
     }
 
     private function formData(): array

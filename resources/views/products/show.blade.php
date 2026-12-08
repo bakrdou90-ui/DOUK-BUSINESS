@@ -42,7 +42,7 @@
     <div class="grid grid-2">
         <section class="card">
             <h3 class="card-title">Stock par dépôt</h3>
-            <table class="table">
+            <table class="table table-stack">
                 <thead><tr><th>Dépôt</th><th class="text-right">Quantité</th></tr></thead>
                 <tbody>
                     @forelse ($product->stockLevels as $level)
