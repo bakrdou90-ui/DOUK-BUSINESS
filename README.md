@@ -1,0 +1,104 @@
+# DOUK BUSINESS
+
+ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et stocks, ventes et achats, finances, comptabilité, ressources humaines et rapports.
+
+**Technologies** : Laravel 13, PHP 8.3+, MySQL 8, HTML/CSS/JavaScript natifs (sans build), API Laravel Sanctum pour les applications mobiles.
+
+## Avancement
+
+| Phase | Module | État |
+|---|---|---|
+| 1 | Architecture, authentification et sécurité | ✅ Livrée |
+| 2 | Multi-entreprises et permissions | ⏳ |
+| 3 | Produits, catégories et stocks | ⏳ |
+| 4 | Clients, fournisseurs et ventes | ⏳ |
+| 5 | Achats et facturation | ⏳ |
+| 6 | Caisse, banques et multidevises | ⏳ |
+| 7 | Comptabilité et ressources humaines | ⏳ |
+| 8 | Tableau de bord et rapports | ⏳ |
+| 9 | API et interface mobile | ⏳ |
+| 10 | Tests, sauvegardes et hébergement | ⏳ |
+
+## Installation (nouvelle installation)
+
+```bash
+git clone https://github.com/bakrdou90-ui/DOUK-BUSINESS.git douk-business
+cd douk-business
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+Créez la base MySQL `douk_business` (utf8mb4), renseignez `DB_*` et `SUPER_ADMIN_*` dans `.env`, puis :
+
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan serve
+```
+
+Ouvrez http://localhost:8000 et connectez-vous avec le compte super administrateur.
+
+## Mise à jour d'une base existante
+
+Les migrations de la phase 1 sont **non destructives** : elles ajoutent seulement des colonnes et des tables manquantes, sans toucher aux données. Toujours sauvegarder avant :
+
+```bash
+mysqldump -u root -p douk_business > sauvegarde-$(date +%F).sql
+php artisan migrate
+```
+
+Le seeder ne modifie jamais un compte existant.
+
+## Contenu de la phase 1
+
+- **Authentification web** : connexion, « rester connecté », déconnexion, mot de passe oublié/réinitialisation par e-mail.
+- **Sécurité** :
+  - blocage après 5 tentatives échouées (par e-mail + IP), limite globale par IP sur les routes sensibles ;
+  - régénération de session à la connexion, sessions chiffrées, protection CSRF ;
+  - comptes suspendus déconnectés immédiatement (web et API) ;
+  - journal des connexions (`login_activities`) : réussites, échecs, blocages ;
+  - en-têtes HTTP de sécurité (CSP, X-Frame-Options, HSTS en HTTPS…) ;
+  - politique de mot de passe (renforcée en production), jetons API révoqués après réinitialisation ;
+  - réponse identique pour « mot de passe oublié », que l'adresse existe ou non.
+- **Rôle super administrateur** (accès total via `Gate::before`).
+- **API v1** (Sanctum) :
+  - `POST /api/v1/auth/login` — `email`, `password`, `device_name` → jeton Bearer (30 jours par défaut)
+  - `GET /api/v1/auth/me`
+  - `POST /api/v1/auth/logout`
+- **Interface** responsive : barre latérale (menu mobile), tableau de bord, pages d'erreur en français.
+- **Tests automatiques** : 27 tests.
+
+## Structure
+
+```
+app/
+  Enums/                 UserStatus, LoginChannel
+  Http/Controllers/      Auth/, Api/V1/, Admin/, Company/, Sales/, Purchases/, Inventory/, Finance/, HR/
+  Http/Middleware/       SecurityHeaders, EnsureUserIsActive, SetLocale
+  Http/Requests/Auth/    validation des formulaires
+  Models/                User, LoginActivity
+  Policies/              UserPolicy
+  Services/              AuthService
+config/douk.php          paramètres propres à l'application
+lang/fr/                 traductions françaises
+public/css, public/js    interface (aucune compilation nécessaire)
+resources/views/         layouts, auth, dashboard, errors, + un dossier par module
+tests/Feature, tests/Unit
+```
+
+## Tests
+
+```bash
+php artisan test
+```
+
+## Production
+
+Dans `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `APP_URL=https://…`, configuration `MAIL_*` pour l'envoi des e-mails de réinitialisation. Puis :
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize
+```
