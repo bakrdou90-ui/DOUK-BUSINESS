@@ -19,6 +19,15 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | 9 | API et interface mobile | ⏳ |
 | 10 | Tests, sauvegardes et hébergement | ⏳ |
 
+## Installation rapide sous Windows (Laravel Herd)
+
+1. Dans un terminal : `cd $HOME\Herd` puis `git clone https://github.com/bakrdou90-ui/douk-business.git`
+2. Double-cliquer sur **`installer-windows.bat`** dans le dossier `douk-business`.
+
+Le script installe les dépendances, crée une base de test SQLite propre au projet (aucune autre base n'est touchée),
+ajoute l'entreprise « Douk Démo » et ouvre `http://douk-business.test`
+(connexion `admin@douk.test` / `Admin12345`, à changer dans *Mon profil*). Il peut être relancé sans risque.
+
 ## Installation (nouvelle installation)
 
 ```bash
