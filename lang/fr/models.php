@@ -8,4 +8,8 @@ return [
     'Category' => 'Catégorie',
     'Product' => 'Produit',
     'Warehouse' => 'Dépôt',
+    'Customer' => 'Client',
+    'Supplier' => 'Fournisseur',
+    'Sale' => 'Devis / commande',
+    'Delivery' => 'Bon de livraison',
 ];

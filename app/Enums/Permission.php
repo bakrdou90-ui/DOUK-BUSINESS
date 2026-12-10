@@ -20,11 +20,13 @@ enum Permission: string
     case StockManage = 'stock.manage';
     case WarehousesManage = 'warehouses.manage';
 
-    // Modules suivants (réservés)
+    // Ventes (clients, devis, commandes, livraisons) et achats (fournisseurs)
     case SalesView = 'sales.view';
     case SalesManage = 'sales.manage';
     case PurchasesView = 'purchases.view';
     case PurchasesManage = 'purchases.manage';
+
+    // Modules suivants (réservés)
     case FinanceView = 'finance.view';
     case FinanceManage = 'finance.manage';
     case AccountingView = 'accounting.view';

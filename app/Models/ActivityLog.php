@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Enums\CompanyRole;
+use App\Enums\CustomerType;
 use App\Enums\ProductType;
+use App\Enums\SaleStatus;
+use App\Enums\SaleType;
 use App\Enums\UserStatus;
 use App\Models\Concerns\BelongsToCompany;
 use App\Support\Format;
@@ -70,15 +73,15 @@ class ActivityLog extends Model
 
         $enum = match ($field) {
             'role' => CompanyRole::tryFrom((string) $value),
-            'status' => UserStatus::tryFrom((string) $value),
-            'type' => ProductType::tryFrom((string) $value),
+            'status' => UserStatus::tryFrom((string) $value) ?? SaleStatus::tryFrom((string) $value),
+            'type' => ProductType::tryFrom((string) $value) ?? SaleType::tryFrom((string) $value) ?? CustomerType::tryFrom((string) $value),
             default => null,
         };
         if ($enum) {
             return $enum->label();
         }
 
-        if (is_numeric($value) && in_array($field, ['purchase_price', 'sale_price', 'tax_rate', 'min_stock'], true)) {
+        if (is_numeric($value) && in_array($field, ['purchase_price', 'sale_price', 'tax_rate', 'min_stock', 'credit_limit', 'subtotal', 'tax_total', 'total'], true)) {
             return Format::quantity($value);
         }
 

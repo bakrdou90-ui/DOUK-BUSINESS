@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SaleStatus;
+use App\Enums\SaleType;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\Product;
+use App\Models\Sale;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Support\CurrentCompany;
+use App\Support\Format;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -42,6 +47,8 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $canStock = $user->can('stock.view');
+        $canSales = $user->can('sales.view');
+        $monthStart = now(Format::timezone())->startOfMonth()->toDateString();
 
         $stats = [
             'companies' => $user->accessibleCompanies()->count(),
@@ -53,6 +60,17 @@ class DashboardController extends Controller
                     ->whereNull('products.deleted_at')
                     ->sum(DB::raw('stock_levels.quantity * products.purchase_price'))
                 : null,
+            'sales_month' => $canSales
+                ? (float) Sale::ofType(SaleType::Order)->whereIn('status', [SaleStatus::Confirmed, SaleStatus::PartiallyDelivered, SaleStatus::Delivered])
+                    ->where('issued_on', '>=', $monthStart)->sum('total')
+                : null,
+            'orders_to_deliver' => $canSales
+                ? Sale::ofType(SaleType::Order)->whereIn('status', [SaleStatus::Confirmed, SaleStatus::PartiallyDelivered])->count()
+                : null,
+            'customers' => $canSales ? Customer::where('is_active', true)->count() : null,
+            'open_quotes' => $canSales
+                ? Sale::ofType(SaleType::Quote)->whereIn('status', [SaleStatus::Draft, SaleStatus::Sent])->count()
+                : null,
         ];
 
         return view('dashboard.index', [
@@ -61,6 +79,7 @@ class DashboardController extends Controller
             'stats' => $stats,
             'lowStockProducts' => $canStock ? Product::lowStock()->withStockTotal()->orderBy('name')->limit(8)->get() : collect(),
             'recentMovements' => $canStock ? StockMovement::with(['product', 'warehouse', 'user'])->latest('created_at')->latest('id')->limit(8)->get() : collect(),
+            'recentSales' => $canSales ? Sale::with('customer')->latest('issued_on')->latest('id')->limit(6)->get() : collect(),
             'recentLogins' => $user->loginActivities()->latest('created_at')->limit(5)->get(),
             'onboarding' => $this->onboarding($user, $current),
         ]);

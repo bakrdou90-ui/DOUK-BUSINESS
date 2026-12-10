@@ -11,7 +11,7 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | 1 | Architecture, authentification et sécurité | ✅ Livrée |
 | 2 | Multi-entreprises et permissions | ✅ Livrée |
 | 3 | Produits, catégories et stocks | ✅ Livrée |
-| 4 | Clients, fournisseurs et ventes | ⏳ |
+| 4 | Clients, fournisseurs et ventes | ✅ Livrée |
 | 5 | Achats et facturation | ⏳ |
 | 6 | Caisse, banques et multidevises | ⏳ |
 | 7 | Comptabilité et ressources humaines | ⏳ |
@@ -82,7 +82,7 @@ Le seeder ne modifie jamais un compte existant.
   - `GET /api/v1/auth/me`
   - `POST /api/v1/auth/logout`
 - **Interface** responsive : barre latérale (menu mobile), tableau de bord, pages d'erreur en français.
-- **Tests automatiques** : 109 tests au total, validés sur MySQL 8.4 et SQLite.
+- **Tests automatiques** : tests automatiques, validés sur MySQL 8.4 et SQLite.
 
 ## Contenu de la phase 2 — Multi-entreprises et permissions
 
@@ -102,6 +102,32 @@ Le seeder ne modifie jamais un compte existant.
 - **Tableau de bord** : produits actifs, alertes de stock bas, valeur du stock, derniers mouvements.
 - **API mobile** : `GET /api/v1/companies`, puis avec l'en-tête `X-Company-Id` : `GET /api/v1/products?q=…` (recherche nom, référence, code-barres) et `GET /api/v1/products/{id}` (stock par dépôt).
 - Saisie des nombres à la française acceptée (`12 500`, `40,5`) ; affichage `1 500 XOF`.
+
+## Contenu de la phase 4 — Clients, fournisseurs et ventes
+
+- **Clients et fournisseurs** : code automatique (CLI-00001, FRN-00001), coordonnées, NINEA / NIF, délai de paiement,
+  plafond de crédit (clients), recherche (nom, téléphone, e-mail, NINEA), export Excel. Un client ayant des documents se désactive au lieu d'être archivé.
+- **Devis** (DEV-2026-00001) : lignes produits ou lignes libres, remise et TVA par ligne, totaux calculés en direct et
+  recalculés par le serveur ; brouillon → envoyé → accepté / refusé → **transformé en commande** en un clic ; duplication.
+- **Commandes clients** (CMD-2026-00001) : confirmation (la commande n'est plus modifiable), puis **livraisons totales ou partielles**.
+- **Bons de livraison** (BL-2026-00001) : le stock sort automatiquement du dépôt choisi (stock disponible affiché),
+  livraison impossible au-delà du reste à livrer ou du stock ; annulation d'un bon = remise en stock.
+- **Impression / PDF** des devis, bons de commande et bons de livraison au format A4, avec le montant **en toutes lettres**
+  (« Arrêté le présent devis à la somme de … francs CFA »).
+- **Tableau de bord** : commandes du mois, commandes à livrer, devis en cours, dernières ventes ; pastille « à livrer » dans le menu.
+- **API mobile** : `GET/POST /api/v1/customers`, `GET /api/v1/customers/{id}`, `GET /api/v1/sales?type=quote|order`, `GET /api/v1/sales/{id}`.
+- Permissions : vendeur (ventes), magasinier (stocks, lecture des fournisseurs), comptable et lecture seule (consultation).
+
+### Mettre à jour une installation existante (Windows / Herd)
+
+```
+cd $HOME\Herd\douk-business-v2
+git pull
+.\installer-windows.bat
+```
+
+Le script conserve votre fichier `.env` et vos données, ajoute les nouvelles tables (`php artisan migrate`)
+et complète l'entreprise « Douk Démo » avec des clients, devis et commandes d'exemple.
 
 ## Finitions (avant la phase 4)
 

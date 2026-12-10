@@ -100,8 +100,16 @@ class InvoicePolicy extends CompanyResourcePolicy
 ## 8. Stock
 
 - **Toute** variation de stock passe par `StockService` (verrou, contrôle du stock négatif, historique avec solde).
-  Les ventes et achats l'appelleront avec le paramètre `$source` (lien vers la facture ou le bon).
+  Les ventes l'appellent avec le paramètre `$source` (le bon de livraison) : chaque mouvement est relié à son document.
 - Les mouvements de stock sont immuables : une erreur se corrige par un mouvement inverse ou un inventaire.
+
+## 8 bis. Documents de vente
+
+- Devis et commandes partagent la table `sales` (colonne `type`) et l'Action `SaveSale` ; les états sont dans `SaleStatus`
+  et les transitions dans `ChangeSaleStatus` (une méthode par action, refus par `BusinessRuleException`).
+- Les montants sont **toujours recalculés côté serveur** par `SaleCalculator` (les totaux envoyés par le navigateur sont ignorés).
+- Un document confirmé n'est plus modifiable ; une erreur se corrige par annulation (et annulation des livraisons).
+- Lignes (`sale_lines`, `delivery_lines`) : pas de `company_id`, elles sont rattachées à l'entreprise par leur document.
 
 ## 9. API mobile
 

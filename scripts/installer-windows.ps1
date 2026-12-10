@@ -48,6 +48,9 @@ Lancer php @('artisan', 'db:seed', '--force')
 if ($nouveau) {
     Etape "Ajout de l'entreprise de demonstration"
     Lancer php @('artisan', 'db:seed', '--class=DemoSeeder', '--force')
+} else {
+    # Mise a jour : complete la demonstration avec les nouveaux modules (sans toucher aux autres entreprises)
+    Lancer php @('artisan', 'db:seed', '--class=DemoSalesSeeder', '--force')
 }
 
 Lancer php @('artisan', 'optimize:clear')

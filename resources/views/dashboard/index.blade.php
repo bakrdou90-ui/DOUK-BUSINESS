@@ -11,12 +11,16 @@
                 ({{ $user->isSuperAdmin() ? 'super administrateur' : $user->roleIn($company)?->label() }}).
             </p>
         </div>
-        @can('stock.manage')
-            <div class="page-actions">
+        <div class="page-actions">
+            @can('stock.manage')
                 <a href="{{ route('stock.movements.create') }}" class="btn btn-light">Mouvement de stock</a>
-                @can('products.manage')<a href="{{ route('products.create') }}" class="btn btn-primary">+ Produit</a>@endcan
-            </div>
-        @endcan
+            @endcan
+            @can('products.manage')<a href="{{ route('products.create') }}" class="btn btn-light">+ Produit</a>@endcan
+            @can('sales.manage')
+                <a href="{{ route('sales.quotes.create') }}" class="btn btn-light">+ Devis</a>
+                <a href="{{ route('sales.orders.create') }}" class="btn btn-primary">+ Commande</a>
+            @endcan
+        </div>
     </section>
 
     @if ($onboarding)
@@ -64,6 +68,39 @@
             </article>
         @endif
     </section>
+
+    @if ($stats['sales_month'] !== null)
+        <section class="grid grid-4">
+            <a href="{{ route('sales.orders.index', ['from' => now(App\Support\Format::timezone())->startOfMonth()->toDateString()]) }}" class="card stat stat-link">
+                <span class="stat-label">Commandes du mois</span>
+                <strong class="stat-value">{{ App\Support\Format::money($stats['sales_month'], $company->currency) }}</strong>
+                <span class="stat-note">Confirmées, TTC</span>
+            </a>
+            <a href="{{ route('sales.orders.index', ['status' => 'confirmed']) }}" class="card stat stat-link">
+                <span class="stat-label">Commandes à livrer</span>
+                <strong @class(['stat-value', 'stock-low' => $stats['orders_to_deliver'] > 0])>{{ $stats['orders_to_deliver'] }}</strong>
+                <span class="stat-note">Confirmées ou livrées en partie</span>
+            </a>
+            <a href="{{ route('sales.quotes.index', ['status' => 'sent']) }}" class="card stat stat-link">
+                <span class="stat-label">Devis en cours</span>
+                <strong class="stat-value">{{ $stats['open_quotes'] }}</strong>
+                <span class="stat-note">Brouillons et envoyés</span>
+            </a>
+            <a href="{{ route('customers.index') }}" class="card stat stat-link">
+                <span class="stat-label">Clients</span>
+                <strong class="stat-value">{{ $stats['customers'] }}</strong>
+                <span class="stat-note">Actifs</span>
+            </a>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h3 class="card-title">Dernières ventes</h3>
+                <a href="{{ route('sales.orders.index') }}" class="link-small">Toutes les commandes →</a>
+            </div>
+            @include('sales._list', ['sales' => $recentSales, 'showCustomer' => true, 'showType' => true])
+        </section>
+    @endif
 
     @can('stock.view')
         <div class="grid grid-2">

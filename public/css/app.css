@@ -272,6 +272,36 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
     .page-actions { width: 100%; }
 }
 
+/* ---------- Phase 4 : ventes ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.pre-line { white-space: pre-line; }
+form.inline { display: inline; }
+.stat-text { font-size: 1.05rem; }
+.list-total { text-align: right; margin: .75rem 0 0; color: var(--muted); }
+.lines-table td { vertical-align: top; padding: .4rem .35rem; }
+.lines-table .input { min-width: 0; width: 100%; padding: .45rem .55rem; }
+.lines-table .col-product { width: 20%; }
+.lines-table .col-num { width: 7.5rem; }
+.lines-table .col-unit { width: 5.5rem; }
+.lines-table .col-small { width: 4.75rem; }
+.lines-table [data-line-description] { min-width: 12rem; }
+.lines-table [data-line-total] { padding-top: .85rem; font-weight: 600; }
+.totals { display: grid; grid-template-columns: auto auto; gap: .2rem 1.5rem; justify-content: end; margin: 1rem 0 0; }
+.totals dt { color: var(--muted); text-align: right; }
+.totals dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; min-width: 9rem; }
+.totals .grand { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+.danger-zone .inline + .inline { margin-left: .5rem; }
+
+@media (max-width: 680px) {
+    .lines-table thead { display: none; }
+    .lines-table, .lines-table tbody, .lines-table tr, .lines-table td { display: block; width: 100%; }
+    .lines-table tr { border: 1px solid var(--border); border-radius: 8px; margin-bottom: .75rem; padding: .5rem; }
+    .lines-table td::before { content: attr(data-label); display: block; font-size: .75rem; font-weight: 600; color: var(--muted); }
+    .lines-table td:not([data-label])::before { content: none; }
+    .totals { justify-content: stretch; }
+}
+
 /* Impression : seulement le contenu */
 @media print {
     .sidebar, .topbar, .page-actions, .search-bar, .pagination, .alert, .danger-zone, .form-actions, .actions { display: none !important; }

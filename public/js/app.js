@@ -101,6 +101,101 @@
         }
     });
 
+    // Nombres saisis à la française : « 12 500,5 » → 12500.5
+    function parseNumber(value) {
+        var n = parseFloat(String(value || '').replace(/[\s  ]/g, '').replace(',', '.'));
+        return isNaN(n) ? 0 : n;
+    }
+
+    // Devis / commandes : lignes dynamiques et totaux calculés en direct (le serveur recalcule à l'enregistrement)
+    var saleForm = document.querySelector('[data-sale-form]');
+    if (saleForm) {
+        var decimals = parseInt(saleForm.getAttribute('data-decimals'), 10) || 0;
+        var currency = saleForm.getAttribute('data-currency') || '';
+        var body = saleForm.querySelector('[data-lines-body]');
+        var template = saleForm.querySelector('[data-line-template]');
+        var nextIndex = body.querySelectorAll('[data-line]').length;
+        var money = function (n) {
+            return n.toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + ' ' + currency;
+        };
+        var round2 = function (n) { return Math.round(n * 100) / 100; };
+
+        var recalc = function () {
+            var subtotal = 0, tax = 0;
+            body.querySelectorAll('[data-line]').forEach(function (row) {
+                var qty = parseNumber(row.querySelector('[data-line-quantity]').value);
+                var price = parseNumber(row.querySelector('[data-line-price]').value);
+                var discount = parseNumber(row.querySelector('[data-line-discount]').value);
+                var rate = parseNumber(row.querySelector('[data-line-tax]').value);
+                var ht = round2(qty * price * (1 - discount / 100));
+                var lineTax = round2(ht * rate / 100);
+                subtotal += ht;
+                tax += lineTax;
+                row.querySelector('[data-line-total]').textContent = money(ht);
+            });
+            saleForm.querySelector('[data-total="subtotal"]').textContent = money(round2(subtotal));
+            saleForm.querySelector('[data-total="tax"]').textContent = money(round2(tax));
+            saleForm.querySelector('[data-total="total"]').textContent = money(round2(subtotal + tax));
+        };
+
+        // Choix d'un produit : reprend sa désignation, son unité, son prix et sa TVA
+        var fillFromProduct = function (select) {
+            var option = select.options[select.selectedIndex];
+            var row = select.closest('[data-line]');
+            if (!option || !option.value) { return; }
+            row.querySelector('[data-line-description]').value = option.getAttribute('data-name');
+            row.querySelector('[data-line-unit]').value = option.getAttribute('data-unit');
+            row.querySelector('[data-line-price]').value = String(option.getAttribute('data-price')).replace('.', ',');
+            row.querySelector('[data-line-tax]').value = String(option.getAttribute('data-tax')).replace('.', ',');
+            var qty = row.querySelector('[data-line-quantity]');
+            if (!qty.value) { qty.value = '1'; }
+        };
+
+        body.addEventListener('change', function (event) {
+            if (event.target.matches('[data-line-product]')) { fillFromProduct(event.target); }
+            recalc();
+        });
+        body.addEventListener('input', recalc);
+        body.addEventListener('click', function (event) {
+            var remove = event.target.closest('[data-remove-line]');
+            if (!remove) { return; }
+            var rows = body.querySelectorAll('[data-line]');
+            if (rows.length > 1) {
+                remove.closest('[data-line]').remove();
+            } else {
+                rows[0].querySelectorAll('input').forEach(function (input) { input.value = ''; });
+                rows[0].querySelector('select').value = '';
+            }
+            recalc();
+        });
+        saleForm.querySelector('[data-add-line]').addEventListener('click', function () {
+            var html = template.innerHTML.replace(/__INDEX__/g, String(nextIndex++));
+            body.insertAdjacentHTML('beforeend', html);
+            var row = body.lastElementChild;
+            row.querySelector('[data-line-quantity]').value = '1';
+            row.querySelector('[data-line-product]').focus();
+            recalc();
+        });
+        recalc();
+    }
+
+    // Livraison : stock disponible du dépôt choisi pour chaque produit
+    var deliveryForm = document.querySelector('[data-delivery-form]');
+    if (deliveryForm) {
+        var stock = JSON.parse(deliveryForm.getAttribute('data-stock') || '{}');
+        var warehouseSelect = deliveryForm.querySelector('[data-delivery-warehouse]');
+        var showStock = function () {
+            deliveryForm.querySelectorAll('[data-available]').forEach(function (cell) {
+                var levels = stock[cell.getAttribute('data-available')] || {};
+                var qty = levels[warehouseSelect.value] || 0;
+                cell.textContent = qty.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+                cell.classList.toggle('stock-low', qty <= 0);
+            });
+        };
+        warehouseSelect.addEventListener('change', showStock);
+        showStock();
+    }
+
     // Empêche le double envoi des formulaires
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function () {

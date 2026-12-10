@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\SaleController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,6 +24,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::middleware('company')->group(function () {
             Route::get('/products', [ProductController::class, 'index'])->name('products.index');
             Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+            Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+            Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
+            Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+            Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
+            Route::get('/sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
         });
     });
 });

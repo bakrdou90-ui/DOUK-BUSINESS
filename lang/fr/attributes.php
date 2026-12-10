@@ -12,4 +12,9 @@ return [
     'min_stock' => 'Seuil d\'alerte', 'track_stock' => 'Suivi du stock', 'code' => 'Code',
     'is_default' => 'Par défaut', 'company_id' => 'Entreprise', 'user_id' => 'Utilisateur',
     'deleted_at' => 'Archivé le', 'slug' => 'Identifiant', 'created_by' => 'Créé par',
+    'contact_name' => 'Contact', 'credit_limit' => 'Plafond de crédit', 'payment_terms' => 'Délai de paiement', 'notes' => 'Notes',
+    'number' => 'Numéro', 'customer_id' => 'Client', 'quote_id' => 'Devis d\'origine', 'warehouse_id' => 'Dépôt',
+    'issued_on' => 'Date', 'due_on' => 'Échéance', 'customer_reference' => 'Référence client', 'subtotal' => 'Total HT',
+    'tax_total' => 'TVA', 'total' => 'Total TTC', 'confirmed_at' => 'Confirmée le', 'cancelled_at' => 'Annulé le',
+    'sale_id' => 'Commande', 'delivered_on' => 'Date de livraison', 'carrier' => 'Livreur', 'cancelled_by' => 'Annulé par',
 ];

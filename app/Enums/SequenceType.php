@@ -4,18 +4,28 @@ namespace App\Enums;
 
 /**
  * Types de documents numérotés. Les phases suivantes ajouteront leurs types ici
- * (facture, devis, bon de commande, avoir…).
+ * (facture, avoir, bon de réception…).
  */
 enum SequenceType: string
 {
     case Product = 'product';
     case StockTransfer = 'stock_transfer';
+    case Customer = 'customer';
+    case Supplier = 'supplier';
+    case Quote = 'quote';
+    case SalesOrder = 'sales_order';
+    case Delivery = 'delivery';
 
     public function prefix(): string
     {
         return match ($this) {
             self::Product => 'PRD',
             self::StockTransfer => 'TR',
+            self::Customer => 'CLI',
+            self::Supplier => 'FRN',
+            self::Quote => 'DEV',
+            self::SalesOrder => 'CMD',
+            self::Delivery => 'BL',
         };
     }
 
@@ -23,8 +33,8 @@ enum SequenceType: string
     public function resetsYearly(): bool
     {
         return match ($this) {
-            self::Product => false,
-            self::StockTransfer => true,
+            self::Product, self::Customer, self::Supplier => false,
+            self::StockTransfer, self::Quote, self::SalesOrder, self::Delivery => true,
         };
     }
 

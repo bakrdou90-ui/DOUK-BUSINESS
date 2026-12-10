@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Route;
 |   platform.php   entreprises, administration (connecté, sans entreprise active)
 |   company.php    membres, journal d'audit (entreprise active)
 |   inventory.php  produits, catégories, dépôts, stocks (entreprise active)
-| Les phases suivantes ajoutent sales.php, purchases.php, finance.php…
+|   sales.php      clients, fournisseurs, devis, commandes, livraisons (entreprise active)
+| Les phases suivantes ajoutent purchases.php, finance.php…
 */
 
 Route::redirect('/', '/dashboard');
@@ -24,5 +25,6 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         require __DIR__.'/web/company.php';
         require __DIR__.'/web/inventory.php';
+        require __DIR__.'/web/sales.php';
     });
 });

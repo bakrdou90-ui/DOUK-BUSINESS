@@ -28,7 +28,11 @@ return [
         ['label' => 'Dépôts', 'route' => 'warehouses.index', 'icon' => '🏬', 'permission' => Permission::StockView, 'active' => 'warehouses.*'],
     ],
     'Gestion commerciale' => [
-        ['label' => 'Ventes', 'route' => null, 'icon' => '🧾', 'phase' => 4],
+        ['label' => 'Clients', 'route' => 'customers.index', 'icon' => '🤝', 'permission' => Permission::SalesView, 'active' => 'customers.*'],
+        ['label' => 'Devis', 'route' => 'sales.quotes.index', 'icon' => '📝', 'permission' => Permission::SalesView, 'active' => 'sales.quotes.*'],
+        ['label' => 'Commandes clients', 'route' => 'sales.orders.index', 'icon' => '🧾', 'permission' => Permission::SalesView, 'active' => 'sales.orders.*', 'badge' => 'orders_to_deliver'],
+        ['label' => 'Livraisons', 'route' => 'sales.deliveries.index', 'icon' => '🚚', 'permission' => Permission::SalesView, 'active' => 'sales.deliveries.*'],
+        ['label' => 'Fournisseurs', 'route' => 'suppliers.index', 'icon' => '🏭', 'permission' => Permission::PurchasesView, 'active' => 'suppliers.*'],
         ['label' => 'Achats', 'route' => null, 'icon' => '🛒', 'phase' => 5],
     ],
     'Finances et gestion' => [

@@ -3,8 +3,11 @@
 namespace App\View\Composers;
 
 use App\Enums\Permission;
+use App\Enums\SaleStatus;
+use App\Enums\SaleType;
 use App\Models\Company;
 use App\Models\Product;
+use App\Models\Sale;
 use App\Models\User;
 use App\Support\CurrentCompany;
 use Illuminate\Support\Facades\Request;
@@ -45,13 +48,24 @@ class AppLayoutComposer
      */
     private function badges(User $user, ?Company $company): array
     {
-        if (! $company || ! $user->hasPermission(Permission::StockView, $company)) {
+        // Les compteurs ne sont calculés que dans l'entreprise active (requêtes filtrées par BelongsToCompany).
+        if (! $company || ! $this->current->get()?->is($company)) {
             return [];
         }
 
-        $low = Product::lowStock()->count();
+        $badges = [];
 
-        return ['low_stock' => ['count' => $low, 'title' => "{$low} produit(s) en stock bas"]];
+        if ($user->hasPermission(Permission::StockView, $company)) {
+            $low = Product::lowStock()->count();
+            $badges['low_stock'] = ['count' => $low, 'title' => "{$low} produit(s) en stock bas"];
+        }
+
+        if ($user->hasPermission(Permission::SalesView, $company)) {
+            $toDeliver = Sale::ofType(SaleType::Order)->whereIn('status', [SaleStatus::Confirmed, SaleStatus::PartiallyDelivered])->count();
+            $badges['orders_to_deliver'] = ['count' => $toDeliver, 'title' => "{$toDeliver} commande(s) à livrer"];
+        }
+
+        return $badges;
     }
 
     /**
