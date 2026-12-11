@@ -13,6 +13,7 @@ use App\Models\Payment;
 use App\Models\Supplier;
 use App\Models\TransactionCategory;
 use App\Models\TreasuryAccount;
+use App\Services\Accounting\AutoPosting;
 use App\Services\SequenceService;
 use App\Support\CurrentCompany;
 use App\Support\Format;
@@ -29,6 +30,7 @@ class RecordPayment
     public function __construct(
         private readonly SequenceService $sequences,
         private readonly CurrentCompany $company,
+        private readonly AutoPosting $posting,
     ) {}
 
     /**
@@ -77,6 +79,8 @@ class RecordPayment
             if (in_array($kind, [PaymentKind::CustomerPayment, PaymentKind::SupplierPayment], true)) {
                 $this->allocate($payment, $kind, $amountCompany, $data['allocations'] ?? []);
             }
+
+            $this->posting->payment($payment);
 
             return $payment;
         });

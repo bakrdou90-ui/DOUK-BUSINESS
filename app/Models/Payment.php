@@ -26,7 +26,7 @@ class Payment extends Model
     protected $attributes = ['status' => self::STATUS_VALIDATED, 'exchange_rate' => 1];
 
     protected $fillable = [
-        'number', 'kind', 'status', 'treasury_account_id', 'customer_id', 'supplier_id', 'transaction_category_id',
+        'number', 'kind', 'status', 'treasury_account_id', 'customer_id', 'supplier_id', 'employee_id', 'transaction_category_id',
         'transfer_payment_id', 'user_id', 'paid_on', 'method', 'amount', 'currency', 'exchange_rate', 'amount_company',
         'payee', 'reference', 'notes', 'cancelled_at', 'cancelled_by',
     ];
@@ -62,6 +62,11 @@ class Payment extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class)->withTrashed();
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class)->withTrashed();
     }
 
     public function category(): BelongsTo
@@ -108,7 +113,7 @@ class Payment extends Model
     /** Client, fournisseur ou bénéficiaire libre. */
     public function counterparty(): string
     {
-        return $this->customer?->name ?? $this->supplier?->name ?? $this->payee
+        return $this->customer?->name ?? $this->supplier?->name ?? ($this->employee_id ? $this->employee?->fullName() : null) ?? $this->payee
             ?? ($this->kind->isTransfer() ? $this->transferPayment?->account?->name : null) ?? '—';
     }
 }

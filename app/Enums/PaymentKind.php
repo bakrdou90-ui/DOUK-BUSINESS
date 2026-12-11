@@ -13,6 +13,7 @@ enum PaymentKind: string
     case Expense = 'expense';
     case TransferOut = 'transfer_out';
     case TransferIn = 'transfer_in';
+    case SalaryPayment = 'salary_payment';
 
     public function label(): string
     {
@@ -23,6 +24,7 @@ enum PaymentKind: string
             self::Expense => 'Dépense',
             self::TransferOut => 'Virement émis',
             self::TransferIn => 'Virement reçu',
+            self::SalaryPayment => 'Paiement de salaire',
         };
     }
 

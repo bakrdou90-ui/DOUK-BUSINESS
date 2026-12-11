@@ -2,9 +2,12 @@
 
 namespace App\Actions\Finance;
 
+use App\Enums\PayslipStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Payment;
+use App\Models\Payslip;
 use App\Models\TreasuryAccount;
+use App\Services\Accounting\AutoPosting;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -13,7 +16,10 @@ use Illuminate\Support\Facades\DB;
  */
 class CancelPayment
 {
-    public function __construct(private readonly RecordPayment $payments) {}
+    public function __construct(
+        private readonly RecordPayment $payments,
+        private readonly AutoPosting $posting,
+    ) {}
 
     public function __invoke(Payment $payment): void
     {
@@ -37,6 +43,9 @@ class CancelPayment
                 foreach ($leg->allocations()->with('invoice')->get() as $allocation) {
                     InvoiceBalance::refresh($allocation->invoice);
                 }
+                $this->posting->cancel($leg);
+                // Salaire : le bulletin redevient « validé, à payer ».
+                Payslip::where('payment_id', $leg->id)->update(['status' => PayslipStatus::Validated, 'payment_id' => null, 'paid_at' => null]);
             }
         });
     }

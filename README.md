@@ -14,7 +14,7 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | 4 | Clients, fournisseurs et ventes | ✅ Livrée |
 | 5 | Achats et facturation | ✅ Livrée |
 | 6 | Caisse, banques et multidevises | ✅ Livrée |
-| 7 | Comptabilité et ressources humaines | ⏳ |
+| 7 | Comptabilité et ressources humaines | ✅ Livrée |
 | 8 | Tableau de bord et rapports | ⏳ |
 | 9 | API et interface mobile | ⏳ |
 | 10 | Tests, sauvegardes et hébergement | ⏳ |
@@ -146,6 +146,25 @@ Le seeder ne modifie jamais un compte existant.
   (un compte bancaire peut être à découvert) ; une opération ne se supprime pas, elle s'annule (les factures redeviennent dues).
 - **Soldes clients / fournisseurs** : reste dû, part échue, plus ancienne échéance, bouton « Encaisser » / « Payer ».
 - **Plafond de crédit** : une commande ne peut pas être confirmée si elle fait dépasser le plafond du client.
+
+## Contenu de la phase 7 — Comptabilité SYSCOHADA et ressources humaines
+
+- **Plan comptable SYSCOHADA révisé** créé pour chaque entreprise (classes 1 à 8), sous-comptes personnalisables (ex. 5211 Banque CBAO).
+- **Écritures automatiques** (EC-2026-00001), sans ressaisie :
+  factures clients (411 / 701-706 / 443), avoirs, factures fournisseurs (601-605 / 445 / 401), encaissements et paiements
+  (571 caisse, 521 banque, 552 mobile money), dépenses et recettes selon leur catégorie, virements, soldes d'ouverture, paie.
+- **Journaux** VT, AC, CA, BQ, PA, OD ; **écritures manuelles** (opérations diverses) avec contrôle débit = crédit en direct.
+- Une écriture est **immuable** : on la corrige par une contre-passation (annuler une facture, un règlement ou un bulletin
+  contre-passe automatiquement son écriture).
+- **Grand livre** (solde progressif) et **balance générale** (soldes initiaux, mouvements, soldes finaux), exports Excel.
+- **Personnel** : fiches employés (matricule EMP-00001), contrat, salaire, coordonnées, n° IPRES/CSS.
+- **Congés et absences** : jours ouvrables calculés, solde de congés payés (2 j/mois par défaut), chevauchements interdits,
+  approbation / refus / annulation, liste des absents du jour.
+- **Paie** : bulletins du mois préparés en un clic, cotisations paramétrables (IPRES, CSS, CFCE… valeurs Sénégal par défaut, plafonds),
+  primes, indemnités, avances ; validation (BP-2026-00001, écriture de paie), paiement depuis la caisse ou la banque,
+  bulletin imprimable, livre de paie exportable.
+- Mise à jour : la commande `php artisan douk:accounting-backfill` (lancée par l'installeur) comptabilise les factures et
+  règlements déjà enregistrés, une seule fois.
 
 ### Mettre à jour une installation existante (Windows / Herd)
 

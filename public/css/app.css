@@ -326,3 +326,11 @@ form.inline { display: inline; }
 tr.cancelled td { color: var(--muted); text-decoration: line-through; }
 tr.cancelled td.actions, tr.cancelled td:last-child { text-decoration: none; }
 .kind-switch { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+
+/* Phase 7 : comptabilité et RH */
+.alert-warning { background: #fef3c7; color: #92400e; }
+.table tfoot th, .table tfoot td { border-top: 2px solid var(--border, #e2e8f0); font-weight: 600; }
+.table tr.class-row th { background: #f8fafc; text-align: left; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.payslip-table td.num, .payslip-table th.num { text-align: right; white-space: nowrap; }
+.leave-balance { font-size: 1.6rem; font-weight: 700; }
+.table-compact th, .table-compact td { padding: .5rem .55rem; font-size: .88rem; }

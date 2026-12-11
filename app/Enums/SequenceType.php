@@ -23,6 +23,9 @@ enum SequenceType: string
     case PaymentIn = 'payment_in';
     case PaymentOut = 'payment_out';
     case Transfer = 'transfer';
+    case JournalEntry = 'journal_entry';
+    case Employee = 'employee';
+    case Payslip = 'payslip';
 
     public function prefix(): string
     {
@@ -42,6 +45,9 @@ enum SequenceType: string
             self::PaymentIn => 'ENC',
             self::PaymentOut => 'DEC',
             self::Transfer => 'VIR',
+            self::JournalEntry => 'EC',
+            self::Employee => 'EMP',
+            self::Payslip => 'BP',
         };
     }
 
@@ -49,7 +55,7 @@ enum SequenceType: string
     public function resetsYearly(): bool
     {
         return match ($this) {
-            self::Product, self::Customer, self::Supplier => false,
+            self::Product, self::Customer, self::Supplier, self::Employee => false,
             default => true,
         };
     }

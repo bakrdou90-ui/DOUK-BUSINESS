@@ -35,7 +35,7 @@ class PaymentController extends Controller
         $term = trim((string) $request->query('q'));
         $kind = PaymentKind::tryFrom((string) $request->query('kind'));
 
-        return Payment::with(['account', 'customer', 'supplier', 'category', 'transferPayment.account'])
+        return Payment::with(['account', 'customer', 'supplier', 'category', 'transferPayment.account', 'employee'])
             ->when($term !== '', fn ($q) => $q->where(fn ($q) => $q
                 ->where('number', 'like', '%'.$term.'%')
                 ->orWhere('reference', 'like', '%'.$term.'%')
@@ -44,7 +44,7 @@ class PaymentController extends Controller
                 ->orWhereHas('supplier', fn ($c) => $c->withTrashed()->where('name', 'like', '%'.$term.'%'))))
             ->when($kind, fn ($q) => $q->where('kind', $kind))
             ->when($request->query('direction') === 'in', fn ($q) => $q->whereIn('kind', ['customer_payment', 'income', 'transfer_in']))
-            ->when($request->query('direction') === 'out', fn ($q) => $q->whereIn('kind', ['supplier_payment', 'expense', 'transfer_out']))
+            ->when($request->query('direction') === 'out', fn ($q) => $q->whereIn('kind', ['supplier_payment', 'expense', 'transfer_out', 'salary_payment']))
             ->when($request->query('account'), fn ($q, $id) => $q->where('treasury_account_id', $id))
             ->when($request->query('category'), fn ($q, $id) => $q->where('transaction_category_id', $id))
             ->when($request->query('from'), fn ($q, $d) => $q->whereDate('paid_on', '>=', $d))
@@ -61,7 +61,7 @@ class PaymentController extends Controller
         return view('finance.payments.index', [
             'payments' => (clone $query)->paginate($this->perPage($request))->withQueryString(),
             'totalIn' => (float) (clone $valid)->whereIn('kind', ['customer_payment', 'income'])->sum('amount_company'),
-            'totalOut' => (float) (clone $valid)->whereIn('kind', ['supplier_payment', 'expense'])->sum('amount_company'),
+            'totalOut' => (float) (clone $valid)->whereIn('kind', ['supplier_payment', 'expense', 'salary_payment'])->sum('amount_company'),
             'accounts' => TreasuryAccount::orderBy('name')->pluck('name', 'id'),
             'categories' => TransactionCategory::orderBy('direction')->orderBy('name')->get(),
         ]);
@@ -127,7 +127,7 @@ class PaymentController extends Controller
         $this->authorize('view', $payment);
 
         return view('finance.payments.show', ['payment' => $payment->load([
-            'account', 'customer', 'supplier', 'category', 'user', 'canceller', 'allocations.invoice', 'transferPayment.account',
+            'account', 'customer', 'supplier', 'category', 'user', 'canceller', 'allocations.invoice', 'transferPayment.account', 'employee',
         ])]);
     }
 
@@ -136,7 +136,7 @@ class PaymentController extends Controller
         $this->authorize('view', $payment);
 
         return view('finance.payments.print', [
-            'payment' => $payment->load(['account', 'customer', 'supplier', 'category', 'user', 'allocations.invoice']),
+            'payment' => $payment->load(['account', 'customer', 'supplier', 'category', 'user', 'allocations.invoice', 'employee']),
             'company' => $payment->company,
         ]);
     }

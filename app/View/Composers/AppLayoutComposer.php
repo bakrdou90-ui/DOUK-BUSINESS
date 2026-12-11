@@ -3,12 +3,14 @@
 namespace App\View\Composers;
 
 use App\Enums\InvoiceKind;
+use App\Enums\LeaveStatus;
 use App\Enums\Permission;
 use App\Enums\PurchaseStatus;
 use App\Enums\SaleStatus;
 use App\Enums\SaleType;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\LeaveRequest;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\Sale;
@@ -76,6 +78,11 @@ class AppLayoutComposer
             $badges['purchases_to_receive'] = ['count' => $toReceive, 'title' => "{$toReceive} commande(s) fournisseur à réceptionner"];
         }
 
+        if ($user->hasPermission(Permission::HrView, $company)) {
+            $pending = LeaveRequest::where('status', LeaveStatus::Pending)->count();
+            $badges['leaves_pending'] = ['count' => $pending, 'title' => "{$pending} demande(s) de congé en attente"];
+        }
+
         return $badges;
     }
 
@@ -104,7 +111,7 @@ class AppLayoutComposer
 
             if ($visible !== []) {
                 $sections[$section] = array_map(fn (array $item) => $item + [
-                    'is_active' => isset($item['active']) && Request::routeIs($item['active']),
+                    'is_active' => isset($item['active']) && Request::routeIs(...(array) $item['active']),
                     'count' => isset($item['badge']) ? ($badges[$item['badge']]['count'] ?? 0) : 0,
                     'count_title' => isset($item['badge']) ? ($badges[$item['badge']]['title'] ?? '') : '',
                 ], $visible);

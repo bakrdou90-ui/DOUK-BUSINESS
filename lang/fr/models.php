@@ -15,4 +15,12 @@ return [
     'PurchaseOrder' => 'Commande fournisseur',
     'Receipt' => 'Bon de réception',
     'Invoice' => 'Facture',
+    'TreasuryAccount' => 'Compte de trésorerie',
+    'TransactionCategory' => 'Catégorie de recette / dépense',
+    'Payment' => 'Opération de trésorerie',
+    'LedgerAccount' => 'Compte comptable',
+    'Employee' => 'Employé',
+    'LeaveRequest' => 'Demande de congé',
+    'PayrollContribution' => 'Cotisation de paie',
+    'Payslip' => 'Bulletin de paie',
 ];

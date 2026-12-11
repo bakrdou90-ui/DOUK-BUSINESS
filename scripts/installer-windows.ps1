@@ -53,6 +53,9 @@ if ($nouveau) {
     Lancer php @('artisan', 'db:seed', '--class=DemoModulesSeeder', '--force')
 }
 
+# Comptabilite : plan comptable de chaque entreprise et ecritures des documents existants (sans doublon)
+Lancer php @('artisan', 'douk:accounting-backfill')
+
 Lancer php @('artisan', 'optimize:clear')
 
 $url = ((Get-Content '.env') | Where-Object { $_ -match '^APP_URL=' }) -replace '^APP_URL=', ''

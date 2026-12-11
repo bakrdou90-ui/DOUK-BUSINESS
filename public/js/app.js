@@ -222,6 +222,46 @@
         });
     }
 
+    // Écriture comptable manuelle : lignes dynamiques et contrôle de l'équilibre débit / crédit
+    var entryForm = document.querySelector('[data-entry-form]');
+    if (entryForm) {
+        var entryBody = entryForm.querySelector('[data-entry-lines]');
+        var entryTemplate = entryForm.querySelector('[data-entry-template]');
+        var entryIndex = entryBody.querySelectorAll('[data-entry-line]').length;
+        var fmt = function (n) { return n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).replace(/\u202f|\u00a0/g, ' '); };
+        var balance = function () {
+            var debit = 0, credit = 0;
+            entryBody.querySelectorAll('[data-entry-line]').forEach(function (row) {
+                debit += parseNumber(row.querySelector('[data-entry-debit]').value);
+                credit += parseNumber(row.querySelector('[data-entry-credit]').value);
+            });
+            debit = Math.round(debit * 100) / 100;
+            credit = Math.round(credit * 100) / 100;
+            entryForm.querySelector('[data-entry-total="debit"]').textContent = fmt(debit);
+            entryForm.querySelector('[data-entry-total="credit"]').textContent = fmt(credit);
+            var gap = entryForm.querySelector('[data-entry-gap]');
+            var diff = Math.round((debit - credit) * 100) / 100;
+            gap.textContent = diff === 0 ? (debit > 0 ? 'Écriture équilibrée ✓' : '') : 'Écart : ' + fmt(Math.abs(diff)) + (diff > 0 ? ' au débit' : ' au crédit');
+            gap.className = diff === 0 ? 'amount-in' : 'amount-out';
+        };
+        entryBody.addEventListener('input', balance);
+        entryBody.addEventListener('click', function (event) {
+            var remove = event.target.closest('[data-remove-entry-line]');
+            if (!remove) { return; }
+            if (entryBody.querySelectorAll('[data-entry-line]').length > 2) {
+                remove.closest('[data-entry-line]').remove();
+            } else {
+                remove.closest('[data-entry-line]').querySelectorAll('input, select').forEach(function (el) { el.value = ''; });
+            }
+            balance();
+        });
+        entryForm.querySelector('[data-add-entry-line]').addEventListener('click', function () {
+            entryBody.insertAdjacentHTML('beforeend', entryTemplate.innerHTML.replace(/__INDEX__/g, String(entryIndex++)));
+            entryBody.lastElementChild.querySelector('select').focus();
+        });
+        balance();
+    }
+
     // Empêche le double envoi des formulaires
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function () {

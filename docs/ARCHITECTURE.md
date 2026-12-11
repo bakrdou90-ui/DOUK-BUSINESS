@@ -126,6 +126,19 @@ class InvoicePolicy extends CompanyResourcePolicy
   à partir de ses imputations validées. Montant dans la devise du compte + `exchange_rate` + `amount_company`.
 - Données de démonstration : un seeder idempotent par module, appelés par `DemoModulesSeeder` (lancé par l'installeur).
 
+## 8 quater. Comptabilité et RH
+
+- `Services\Accounting\Ledger` : `setUp()` crée plan comptable (`Support\Syscohada`) et journaux manquants ; `post()` refuse
+  toute écriture déséquilibrée et numérote (EC) ; `reverse()` contre-passe. `JournalEntry` / `JournalLine` lèvent une
+  `LogicException` à toute modification ou suppression.
+- `Services\Accounting\AutoPosting` : une écriture par document source (morph `source`), garde anti-doublon
+  (`alreadyPosted` ignore les écritures contre-passées) ; appelé par `IssueInvoice`, `CancelInvoice`, `RecordPayment`,
+  `TransferFunds`, `CancelPayment`, `SaveTreasuryAccount` et `Payroll`. Toute nouvelle opération financière doit l'appeler
+  dans sa transaction.
+- `douk:accounting-backfill` : rattrapage idempotent des documents antérieurs (lancé à chaque mise à jour).
+- RH : `Actions\HR\ManageLeave` (jours ouvrables lundi-samedi, solde, chevauchements) et `Actions\HR\Payroll`
+  (`compute`, `prepare`, `confirm`, `pay` → opération de trésorerie `salary_payment`, `cancel`).
+
 ## 9. API mobile
 
 - Versionnée (`/api/v1`), authentification Sanctum (jeton Bearer), entreprise via `X-Company-Id`.

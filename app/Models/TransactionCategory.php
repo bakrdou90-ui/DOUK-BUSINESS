@@ -17,7 +17,7 @@ class TransactionCategory extends Model
 
     protected $attributes = ['is_active' => true];
 
-    protected $fillable = ['name', 'direction', 'is_active'];
+    protected $fillable = ['name', 'direction', 'ledger_code', 'is_active'];
 
     protected function casts(): array
     {

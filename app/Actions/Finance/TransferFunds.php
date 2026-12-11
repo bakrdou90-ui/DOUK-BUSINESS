@@ -6,6 +6,7 @@ use App\Enums\PaymentKind;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Payment;
 use App\Models\TreasuryAccount;
+use App\Services\Accounting\AutoPosting;
 use App\Services\SequenceService;
 use App\Support\CurrentCompany;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ class TransferFunds
         private readonly RecordPayment $payments,
         private readonly SequenceService $sequences,
         private readonly CurrentCompany $company,
+        private readonly AutoPosting $posting,
     ) {}
 
     /**
@@ -68,6 +70,7 @@ class TransferFunds
                 'amount' => $received, 'currency' => $to->currency, 'exchange_rate' => $toRate, 'payee' => $from->name,
                 'transfer_payment_id' => $out->id]);
             $out->update(['transfer_payment_id' => $in->id]);
+            $this->posting->payment($out->fresh());
 
             return [$out, $in];
         });

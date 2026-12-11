@@ -4,12 +4,21 @@ namespace App\Actions\Finance;
 
 use App\Exceptions\BusinessRuleException;
 use App\Models\TreasuryAccount;
+use App\Services\Accounting\AutoPosting;
+use Illuminate\Support\Facades\DB;
 
 class SaveTreasuryAccount
 {
+    public function __construct(private readonly AutoPosting $posting) {}
+
     public function create(array $data): TreasuryAccount
     {
-        return TreasuryAccount::create($data);
+        return DB::transaction(function () use ($data) {
+            $account = TreasuryAccount::create($data);
+            $this->posting->openingBalance($account);
+
+            return $account;
+        });
     }
 
     /** Devise et solde d'ouverture sont figés dès qu'une opération existe (sinon l'historique serait faussé). */
@@ -27,8 +36,15 @@ class SaveTreasuryAccount
             throw new BusinessRuleException('Choisissez d\'abord un autre compte par défaut avant de désactiver celui-ci.', 'is_active');
         }
 
-        $account->update($data);
+        return DB::transaction(function () use ($account, $data) {
+            $account->update($data);
+            // Solde d'ouverture modifié (compte sans opération) : nouvelle écriture d'ouverture
+            if ($account->wasChanged(['opening_balance', 'opened_on', 'type', 'currency'])) {
+                $this->posting->cancel($account);
+                $this->posting->openingBalance($account);
+            }
 
-        return $account;
+            return $account;
+        });
     }
 }

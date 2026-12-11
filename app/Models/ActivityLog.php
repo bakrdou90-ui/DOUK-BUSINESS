@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use App\Enums\CompanyRole;
+use App\Enums\ContractType;
 use App\Enums\CustomerType;
 use App\Enums\InvoiceKind;
 use App\Enums\InvoiceStatus;
+use App\Enums\LeaveStatus;
+use App\Enums\LeaveType;
+use App\Enums\PayslipStatus;
 use App\Enums\ProductType;
 use App\Enums\PurchaseStatus;
 use App\Enums\SaleStatus;
@@ -77,9 +81,11 @@ class ActivityLog extends Model
         $enum = match ($field) {
             'role' => CompanyRole::tryFrom((string) $value),
             'status' => UserStatus::tryFrom((string) $value) ?? SaleStatus::tryFrom((string) $value)
-                ?? PurchaseStatus::tryFrom((string) $value) ?? InvoiceStatus::tryFrom((string) $value),
+                ?? PurchaseStatus::tryFrom((string) $value) ?? InvoiceStatus::tryFrom((string) $value)
+                ?? LeaveStatus::tryFrom((string) $value) ?? PayslipStatus::tryFrom((string) $value),
             'kind' => InvoiceKind::tryFrom((string) $value),
-            'type' => ProductType::tryFrom((string) $value) ?? SaleType::tryFrom((string) $value) ?? CustomerType::tryFrom((string) $value),
+            'type' => ProductType::tryFrom((string) $value) ?? SaleType::tryFrom((string) $value) ?? CustomerType::tryFrom((string) $value) ?? LeaveType::tryFrom((string) $value),
+            'contract_type' => ContractType::tryFrom((string) $value),
             default => null,
         };
         if ($enum) {

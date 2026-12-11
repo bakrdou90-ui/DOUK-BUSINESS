@@ -28,5 +28,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         require __DIR__.'/web/sales.php';
         require __DIR__.'/web/purchases.php';
         require __DIR__.'/web/finance.php';
+        require __DIR__.'/web/accounting.php';
+        require __DIR__.'/web/hr.php';
     });
 });

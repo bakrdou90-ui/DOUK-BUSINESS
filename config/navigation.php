@@ -42,8 +42,14 @@ return [
     ],
     'Finances et gestion' => [
         ['label' => 'Caisse et banques', 'route' => 'finance.accounts.index', 'icon' => '💰', 'permission' => Permission::FinanceView, 'active' => 'finance.*'],
-        ['label' => 'Comptabilité', 'route' => null, 'icon' => '📒', 'phase' => 7],
-        ['label' => 'Ressources humaines', 'route' => null, 'icon' => '🧑‍💼', 'phase' => 7],
+        ['label' => 'Comptabilité', 'route' => 'accounting.entries.index', 'icon' => '📒', 'permission' => Permission::AccountingView, 'active' => 'accounting.*'],
+    ],
+    'Ressources humaines' => [
+        ['label' => 'Personnel', 'route' => 'hr.employees.index', 'icon' => '🧑‍💼', 'permission' => Permission::HrView, 'active' => 'hr.employees.*'],
+        ['label' => 'Congés et absences', 'route' => 'hr.leaves.index', 'icon' => '🌴', 'permission' => Permission::HrView, 'active' => 'hr.leaves.*', 'badge' => 'leaves_pending'],
+        ['label' => 'Paie', 'route' => 'hr.payslips.index', 'icon' => '💵', 'permission' => Permission::HrView, 'active' => ['hr.payslips.*', 'hr.contributions.*']],
+    ],
+    'Pilotage' => [
         ['label' => 'Rapports', 'route' => null, 'icon' => '📈', 'phase' => 8],
     ],
     'Administration' => [

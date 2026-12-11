@@ -38,6 +38,14 @@ class Format
         return self::datetime($value, 'd/m/Y');
     }
 
+    /** Montant sans le code devise (tableaux comptables denses) : 1 250 000 */
+    public static function amount(float|int|string|null $value, ?string $currency = null): string
+    {
+        $currency ??= app(CurrentCompany::class)->get()?->currency ?? config('douk.default_currency');
+
+        return self::number($value, in_array($currency, ['XOF', 'XAF', 'GNF'], true) ? 0 : 2);
+    }
+
     public static function money(float|int|string|null $value, ?string $currency = null): string
     {
         $currency ??= app(CurrentCompany::class)->get()?->currency ?? config('douk.default_currency');

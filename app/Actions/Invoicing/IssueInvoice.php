@@ -6,6 +6,7 @@ use App\Enums\InvoiceStatus;
 use App\Enums\StockMovementType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Invoice;
+use App\Services\Accounting\AutoPosting;
 use App\Services\SequenceService;
 use App\Services\StockService;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ class IssueInvoice
     public function __construct(
         private readonly SequenceService $sequences,
         private readonly StockService $stock,
+        private readonly AutoPosting $posting,
     ) {}
 
     public function __invoke(Invoice $invoice): Invoice
@@ -62,6 +64,8 @@ class IssueInvoice
                 'due_on' => $invoice->due_on ?? $invoice->issued_on->copy()->addDays((int) ($partner?->payment_terms ?? 0)),
                 'stock_moved' => $stockMoved,
             ]);
+
+            $this->posting->invoice($invoice);
 
             return $invoice;
         });

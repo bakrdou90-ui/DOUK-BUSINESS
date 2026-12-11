@@ -7,6 +7,7 @@ use App\Enums\InvoiceStatus;
 use App\Enums\StockMovementType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Invoice;
+use App\Services\Accounting\AutoPosting;
 use App\Services\DocumentLines;
 use App\Services\SequenceService;
 use App\Services\StockService;
@@ -23,6 +24,7 @@ class CancelInvoice
         private readonly DocumentLines $lines,
         private readonly SequenceService $sequences,
         private readonly StockService $stock,
+        private readonly AutoPosting $posting,
     ) {}
 
     /**
@@ -45,6 +47,8 @@ class CancelInvoice
             $invoice->update(['status' => InvoiceStatus::Cancelled, 'cancelled_at' => now()]);
 
             if ($invoice->kind === InvoiceKind::Supplier) {
+                $this->posting->cancel($invoice);
+
                 return null;
             }
 
@@ -76,6 +80,8 @@ class CancelInvoice
                     }
                 }
             }
+
+            $this->posting->invoice($credit->fresh());
 
             return $credit;
         });

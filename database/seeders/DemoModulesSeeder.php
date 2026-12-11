@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Company;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 
 /**
  * Complète l'entreprise « Douk Démo » avec les données de chaque module livré.
@@ -17,6 +19,12 @@ class DemoModulesSeeder extends Seeder
             DemoSalesSeeder::class,
             DemoPurchasesSeeder::class,
             DemoTreasurySeeder::class,
+            DemoHrSeeder::class,
         ]);
+
+        // Comptabilise ce qui a été créé hors des actions (soldes d'ouverture…) ; sans doublon.
+        if ($company = Company::where('slug', 'douk-demo')->first()) {
+            Artisan::call('douk:accounting-backfill', ['--company' => $company->id]);
+        }
     }
 }

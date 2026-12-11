@@ -59,7 +59,7 @@ class TreasuryAccountController extends Controller
         [$from, $to] = $this->period($request);
 
         $opening = $account->balance(Carbon::parse($from)->subDay()->toDateString());
-        $payments = $account->payments()->with(['customer', 'supplier', 'category', 'transferPayment.account'])
+        $payments = $account->payments()->with(['customer', 'supplier', 'category', 'transferPayment.account', 'employee'])
             ->whereDate('paid_on', '>=', $from)->whereDate('paid_on', '<=', $to)->orderBy('paid_on')->orderBy('id')->get();
 
         $running = $opening;
@@ -83,7 +83,7 @@ class TreasuryAccountController extends Controller
     {
         $this->authorize('view', $account);
         [$from, $to] = $this->period($request);
-        $payments = $account->payments()->with(['customer', 'supplier', 'category', 'transferPayment.account'])
+        $payments = $account->payments()->with(['customer', 'supplier', 'category', 'transferPayment.account', 'employee'])
             ->whereDate('paid_on', '>=', $from)->whereDate('paid_on', '<=', $to)->validated()->orderBy('paid_on')->orderBy('id')->get();
 
         return Csv::download('releve-'.str($account->name)->slug().'-'.$from.'-'.$to.'.csv',
