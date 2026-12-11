@@ -262,6 +262,14 @@
         balance();
     }
 
+    // Application installable (PWA) : service worker déclaré à côté du manifeste
+    var manifest = document.querySelector('link[rel="manifest"]');
+    if (manifest && 'serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register(new URL('sw.js', manifest.href).toString()).catch(function () { /* navigateur sans prise en charge */ });
+        });
+    }
+
     // Empêche le double envoi des formulaires
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function () {

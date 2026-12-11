@@ -16,7 +16,7 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | 6 | Caisse, banques et multidevises | ✅ Livrée |
 | 7 | Comptabilité et ressources humaines | ✅ Livrée |
 | 8 | Tableau de bord et rapports | ✅ Livrée |
-| 9 | API et interface mobile | ⏳ |
+| 9 | API et interface mobile | ✅ Livrée |
 | 10 | Tests, sauvegardes et hébergement | ⏳ |
 
 ## Installation rapide sous Windows (Laravel Herd)
@@ -177,6 +177,15 @@ Le seeder ne modifie jamais un compte existant.
   par catégorie, compte de résultat simplifié issu de la comptabilité.
 - Graphiques SVG générés par le serveur (aucune bibliothèque externe, compatibles avec la politique de sécurité du contenu),
   détail au survol de chaque colonne.
+
+## Contenu de la phase 9 — API et mobile
+
+- **API v1 complète** pour les applications mobiles (documentation : [docs/API.md](docs/API.md)) :
+  tableau de bord, produits, dépôts et mouvements de stock, clients, devis et commandes (création, confirmation,
+  annulation, facturation), factures (émission), comptes de trésorerie, encaissements et dépenses.
+  Mêmes règles et permissions que l'interface web ; isolation stricte par entreprise (`X-Company-Id`).
+- **Application installable (PWA)** : icône sur l'écran d'accueil (Android, iPhone, ordinateur), raccourcis
+  « Nouvelle commande » / « Encaisser », page hors connexion ; aucune donnée d'entreprise conservée sur l'appareil.
 
 ### Mettre à jour une installation existante (Windows / Herd)
 

@@ -361,3 +361,5 @@ tr.cancelled td.actions, tr.cancelled td:last-child { text-decoration: none; }
 .result-negative { color: var(--danger); }
 @media (max-width: 768px) { .hide-mobile { display: none !important; } }
 .block { display: block; }
+.offline-card { text-align: center; max-width: 420px; margin: 10vh auto; }
+.offline-card img { border-radius: 14px; }
