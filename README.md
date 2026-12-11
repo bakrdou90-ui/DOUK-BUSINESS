@@ -12,7 +12,7 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | 2 | Multi-entreprises et permissions | ✅ Livrée |
 | 3 | Produits, catégories et stocks | ✅ Livrée |
 | 4 | Clients, fournisseurs et ventes | ✅ Livrée |
-| 5 | Achats et facturation | ⏳ |
+| 5 | Achats et facturation | ✅ Livrée |
 | 6 | Caisse, banques et multidevises | ⏳ |
 | 7 | Comptabilité et ressources humaines | ⏳ |
 | 8 | Tableau de bord et rapports | ⏳ |
@@ -118,6 +118,20 @@ Le seeder ne modifie jamais un compte existant.
 - **API mobile** : `GET/POST /api/v1/customers`, `GET /api/v1/customers/{id}`, `GET /api/v1/sales?type=quote|order`, `GET /api/v1/sales/{id}`.
 - Permissions : vendeur (ventes), magasinier (stocks, lecture des fournisseurs), comptable et lecture seule (consultation).
 
+## Contenu de la phase 5 — Achats et facturation
+
+- **Commandes fournisseurs** (BCF-2026-00001) : mêmes lignes que les ventes (prix proposé = dernier prix d'achat),
+  brouillon → confirmée → **réceptions totales ou partielles** ; impression du bon de commande.
+- **Bons de réception** (BR-2026-00001) : le stock entre dans le dépôt choisi au **coût net** de la ligne (remise déduite),
+  et le prix d'achat du produit est mis à jour ; annulation d'un bon = sortie du stock (refusée si le stock a déjà été vendu).
+- **Factures clients** (FAC-2026-00001) : depuis une commande (bouton « Facturer », une facture par commande) ou en
+  **vente comptoir** (le stock sort du dépôt choisi à l'émission). Brouillon sans numéro, modifiable et supprimable ;
+  à l'émission : numéro définitif sans trou, échéance calculée selon le délai de paiement du client, facture figée.
+- **Avoirs** (AV-2026-00001) : une facture émise non payée s'annule par un avoir du même montant ; le stock sorti est remis en place.
+- **Factures fournisseurs** (FF-2026-00001) : saisie avec le n° de facture du fournisseur, depuis une commande ou directement.
+- Suivi des **restes à encaisser / à payer** et des factures **en retard** (pastille dans le menu, filtre « En retard »), sur les fiches clients et fournisseurs.
+- Impression A4 des factures et avoirs avec le montant en toutes lettres ; exports Excel.
+
 ### Mettre à jour une installation existante (Windows / Herd)
 
 ```
@@ -127,7 +141,7 @@ git pull
 ```
 
 Le script conserve votre fichier `.env` et vos données, ajoute les nouvelles tables (`php artisan migrate`)
-et complète l'entreprise « Douk Démo » avec des clients, devis et commandes d'exemple.
+et complète l'entreprise « Douk Démo » avec les exemples de chaque nouveau module (aucune autre entreprise n'est modifiée).
 
 ## Finitions (avant la phase 4)
 

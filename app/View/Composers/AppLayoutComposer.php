@@ -2,11 +2,15 @@
 
 namespace App\View\Composers;
 
+use App\Enums\InvoiceKind;
 use App\Enums\Permission;
+use App\Enums\PurchaseStatus;
 use App\Enums\SaleStatus;
 use App\Enums\SaleType;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Models\Product;
+use App\Models\PurchaseOrder;
 use App\Models\Sale;
 use App\Models\User;
 use App\Support\CurrentCompany;
@@ -63,6 +67,13 @@ class AppLayoutComposer
         if ($user->hasPermission(Permission::SalesView, $company)) {
             $toDeliver = Sale::ofType(SaleType::Order)->whereIn('status', [SaleStatus::Confirmed, SaleStatus::PartiallyDelivered])->count();
             $badges['orders_to_deliver'] = ['count' => $toDeliver, 'title' => "{$toDeliver} commande(s) à livrer"];
+            $overdue = Invoice::ofKind(InvoiceKind::Customer)->overdue()->count();
+            $badges['invoices_overdue'] = ['count' => $overdue, 'title' => "{$overdue} facture(s) en retard de paiement"];
+        }
+
+        if ($user->hasPermission(Permission::PurchasesView, $company)) {
+            $toReceive = PurchaseOrder::whereIn('status', [PurchaseStatus::Confirmed, PurchaseStatus::PartiallyReceived])->count();
+            $badges['purchases_to_receive'] = ['count' => $toReceive, 'title' => "{$toReceive} commande(s) fournisseur à réceptionner"];
         }
 
         return $badges;

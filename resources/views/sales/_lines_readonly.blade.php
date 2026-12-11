@@ -1,4 +1,5 @@
-{{-- Lignes et totaux d'un document (lecture). Variables : $sale, $showDelivered (bool) --}}
+{{-- Lignes et totaux d'un document (lecture). Variables : $sale (tout document à lignes), $showDelivered (bool),
+     $progressLabel / $progressField (par défaut « Livré » / delivered_quantity) --}}
 <div class="table-wrapper">
     <table class="table table-stack">
         <thead>
@@ -9,7 +10,7 @@
                 <th class="text-right">Remise</th>
                 <th class="text-right">TVA</th>
                 <th class="text-right">Total HT</th>
-                @if ($showDelivered ?? false)<th class="text-right">Livré</th>@endif
+                @if ($showDelivered ?? false)<th class="text-right">{{ $progressLabel ?? 'Livré' }}</th>@endif
             </tr>
         </thead>
         <tbody>
@@ -25,7 +26,7 @@
                     <td class="text-right nowrap">{{ App\Support\Format::money($line->total_ht) }}</td>
                     @if ($showDelivered ?? false)
                         <td class="text-right nowrap">
-                            <span @class(['qty-in' => $line->remainingQuantity() <= 0])>{{ App\Support\Format::quantity($line->delivered_quantity) }}</span>
+                            <span @class(['qty-in' => $line->remainingQuantity() <= 0])>{{ App\Support\Format::quantity($line->{$progressField ?? 'delivered_quantity'}) }}</span>
                             / {{ App\Support\Format::quantity($line->quantity) }}
                         </td>
                     @endif

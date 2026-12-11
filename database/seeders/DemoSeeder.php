@@ -69,6 +69,6 @@ class DemoSeeder extends Seeder
 
         $this->command?->info('Entreprise de démonstration « Douk Démo » créée.');
 
-        $this->call(DemoSalesSeeder::class);
+        $this->call(DemoModulesSeeder::class);
     }
 }

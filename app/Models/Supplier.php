@@ -8,6 +8,7 @@ use App\Models\Concerns\IsBusinessPartner;
 use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -33,5 +34,23 @@ class Supplier extends Model
     protected function casts(): array
     {
         return $this->partnerCasts();
+    }
+
+    public function purchaseOrders(): HasMany
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    /** Reste à payer sur les factures fournisseurs émises. */
+    public function balance(): float
+    {
+        $open = $this->invoices()->open();
+
+        return round((float) (clone $open)->sum('total') - (float) (clone $open)->sum('amount_paid'), 2);
     }
 }

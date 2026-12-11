@@ -32,8 +32,13 @@ return [
         ['label' => 'Devis', 'route' => 'sales.quotes.index', 'icon' => '📝', 'permission' => Permission::SalesView, 'active' => 'sales.quotes.*'],
         ['label' => 'Commandes clients', 'route' => 'sales.orders.index', 'icon' => '🧾', 'permission' => Permission::SalesView, 'active' => 'sales.orders.*', 'badge' => 'orders_to_deliver'],
         ['label' => 'Livraisons', 'route' => 'sales.deliveries.index', 'icon' => '🚚', 'permission' => Permission::SalesView, 'active' => 'sales.deliveries.*'],
+        ['label' => 'Factures clients', 'route' => 'invoices.index', 'icon' => '💶', 'permission' => Permission::SalesView, 'active' => 'invoices.*', 'badge' => 'invoices_overdue'],
+    ],
+    'Achats' => [
         ['label' => 'Fournisseurs', 'route' => 'suppliers.index', 'icon' => '🏭', 'permission' => Permission::PurchasesView, 'active' => 'suppliers.*'],
-        ['label' => 'Achats', 'route' => null, 'icon' => '🛒', 'phase' => 5],
+        ['label' => 'Commandes fournisseurs', 'route' => 'purchases.orders.index', 'icon' => '🛒', 'permission' => Permission::PurchasesView, 'active' => 'purchases.orders.*', 'badge' => 'purchases_to_receive'],
+        ['label' => 'Réceptions', 'route' => 'purchases.receipts.index', 'icon' => '📥', 'permission' => Permission::PurchasesView, 'active' => 'purchases.receipts.*'],
+        ['label' => 'Factures fournisseurs', 'route' => 'supplier-invoices.index', 'icon' => '📄', 'permission' => Permission::PurchasesView, 'active' => 'supplier-invoices.*'],
     ],
     'Finances et gestion' => [
         ['label' => 'Caisse et banques', 'route' => null, 'icon' => '💰', 'phase' => 6],

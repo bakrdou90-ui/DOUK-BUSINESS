@@ -12,4 +12,7 @@ return [
     'Supplier' => 'Fournisseur',
     'Sale' => 'Devis / commande',
     'Delivery' => 'Bon de livraison',
+    'PurchaseOrder' => 'Commande fournisseur',
+    'Receipt' => 'Bon de réception',
+    'Invoice' => 'Facture',
 ];

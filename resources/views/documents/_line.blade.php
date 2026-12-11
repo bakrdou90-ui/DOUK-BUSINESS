@@ -1,4 +1,4 @@
-{{-- Une ligne du formulaire de devis / commande. $i = index (ou __INDEX__ pour le modèle), $row = valeurs --}}
+{{-- Une ligne de document commercial. $i = index (ou __INDEX__ pour le modèle), $row = valeurs, $priceField = sale_price | purchase_price --}}
 @php($plainNum = fn ($v) => $v === null || $v === '' ? '' : (is_numeric($v) ? rtrim(rtrim(number_format((float) $v, 3, ',', ''), '0'), ',') : $v))
 <tr data-line>
     <td data-label="Produit">
@@ -6,7 +6,7 @@
             <option value="">— Ligne libre —</option>
             @foreach ($products as $product)
                 <option value="{{ $product->id }}" data-name="{{ $product->name }}" data-unit="{{ $product->unit }}"
-                        data-price="{{ (float) $product->sale_price }}" data-tax="{{ (float) $product->tax_rate }}"
+                        data-price="{{ (float) $product->{$priceField ?? 'sale_price'} }}" data-tax="{{ (float) $product->tax_rate }}"
                         @selected((string) ($row['product_id'] ?? '') === (string) $product->id)>{{ $product->sku }} — {{ $product->name }}</option>
             @endforeach
         </select>

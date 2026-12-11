@@ -26,7 +26,9 @@ class CustomerController extends PartnerController
     {
         return [
             'sales' => $partner->sales()->latest('issued_on')->latest('id')->limit(20)->get(),
+            'invoices' => $partner->invoices()->with('customer')->latest('issued_on')->latest('id')->limit(20)->get(),
             'stats' => [
+                'balance' => $partner->balance(),
                 'orders_total' => $partner->ordersTotal(),
                 'orders' => $partner->sales()->where('type', SaleType::Order)->count(),
                 'quotes' => $partner->sales()->where('type', SaleType::Quote)->count(),

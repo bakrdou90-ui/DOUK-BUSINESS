@@ -50,7 +50,7 @@ if ($nouveau) {
     Lancer php @('artisan', 'db:seed', '--class=DemoSeeder', '--force')
 } else {
     # Mise a jour : complete la demonstration avec les nouveaux modules (sans toucher aux autres entreprises)
-    Lancer php @('artisan', 'db:seed', '--class=DemoSalesSeeder', '--force')
+    Lancer php @('artisan', 'db:seed', '--class=DemoModulesSeeder', '--force')
 }
 
 Lancer php @('artisan', 'optimize:clear')

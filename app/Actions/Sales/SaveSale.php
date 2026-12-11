@@ -6,9 +6,8 @@ use App\Enums\SaleStatus;
 use App\Enums\SaleType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Customer;
-use App\Models\Product;
 use App\Models\Sale;
-use App\Services\SaleCalculator;
+use App\Services\DocumentLines;
 use App\Services\SequenceService;
 use App\Support\CurrentCompany;
 use Illuminate\Support\Carbon;
@@ -20,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 class SaveSale
 {
     public function __construct(
-        private readonly SaleCalculator $calculator,
+        private readonly DocumentLines $lines,
         private readonly SequenceService $sequences,
         private readonly CurrentCompany $company,
     ) {}
@@ -60,7 +59,6 @@ class SaveSale
             }
 
             $sale->fill($this->header($data))->save();
-            $sale->lines()->delete();
             $this->syncLines($sale, $data['lines']);
 
             return $sale;
@@ -88,9 +86,7 @@ class SaveSale
             ...$header,
         ]);
 
-        $this->syncLines($sale, $source->lines->map(fn ($line) => $line->only([
-            'product_id', 'description', 'unit', 'quantity', 'unit_price', 'discount_rate', 'tax_rate',
-        ]))->all());
+        $this->syncLines($sale, DocumentLines::copyable($source));
 
         return $sale;
     }
@@ -112,30 +108,7 @@ class SaveSale
      */
     private function syncLines(Sale $sale, array $lines): void
     {
-        $products = Product::whereIn('id', collect($lines)->pluck('product_id')->filter()->unique())->get()->keyBy('id');
-        $saved = [];
-
-        foreach (array_values($lines) as $position => $line) {
-            $product = isset($line['product_id']) ? $products->get($line['product_id']) : null;
-            $quantity = (float) $line['quantity'];
-            $unitPrice = (float) $line['unit_price'];
-            $discount = (float) ($line['discount_rate'] ?? 0);
-            $taxRate = (float) ($line['tax_rate'] ?? 0);
-
-            $saved[] = $sale->lines()->create([
-                'product_id' => $product?->id,
-                'position' => $position,
-                'description' => trim((string) ($line['description'] ?? '')) ?: (string) $product?->name,
-                'unit' => ($line['unit'] ?? null) ?: $product?->unit,
-                'quantity' => $quantity,
-                'unit_price' => $unitPrice,
-                'discount_rate' => $discount,
-                'tax_rate' => $taxRate,
-                ...$this->calculator->line($quantity, $unitPrice, $discount, $taxRate),
-            ]);
-        }
-
-        $sale->update($this->calculator->totals($saved));
+        $this->lines->sync($sale, $lines);
     }
 
     private function assertCustomerIsActive(int $customerId): void

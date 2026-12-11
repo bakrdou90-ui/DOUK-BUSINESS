@@ -15,6 +15,11 @@ enum SequenceType: string
     case Quote = 'quote';
     case SalesOrder = 'sales_order';
     case Delivery = 'delivery';
+    case PurchaseOrder = 'purchase_order';
+    case Receipt = 'receipt';
+    case Invoice = 'invoice';
+    case CreditNote = 'credit_note';
+    case SupplierInvoice = 'supplier_invoice';
 
     public function prefix(): string
     {
@@ -26,6 +31,11 @@ enum SequenceType: string
             self::Quote => 'DEV',
             self::SalesOrder => 'CMD',
             self::Delivery => 'BL',
+            self::PurchaseOrder => 'BCF',
+            self::Receipt => 'BR',
+            self::Invoice => 'FAC',
+            self::CreditNote => 'AV',
+            self::SupplierInvoice => 'FF',
         };
     }
 
@@ -34,7 +44,7 @@ enum SequenceType: string
     {
         return match ($this) {
             self::Product, self::Customer, self::Supplier => false,
-            self::StockTransfer, self::Quote, self::SalesOrder, self::Delivery => true,
+            default => true,
         };
     }
 

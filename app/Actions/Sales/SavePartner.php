@@ -38,8 +38,11 @@ class SavePartner
      */
     public function archive(Customer|Supplier $partner): void
     {
-        if ($partner instanceof Customer && $partner->sales()->exists()) {
-            throw new BusinessRuleException('Ce client a des devis ou commandes : désactivez-le plutôt que de l\'archiver.');
+        if ($partner instanceof Customer && ($partner->sales()->exists() || $partner->invoices()->exists())) {
+            throw new BusinessRuleException('Ce client a des devis, commandes ou factures : désactivez-le plutôt que de l\'archiver.');
+        }
+        if ($partner instanceof Supplier && ($partner->purchaseOrders()->exists() || $partner->invoices()->exists())) {
+            throw new BusinessRuleException('Ce fournisseur a des commandes ou factures : désactivez-le plutôt que de l\'archiver.');
         }
 
         $partner->delete();

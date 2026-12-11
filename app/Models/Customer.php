@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\InvoiceKind;
 use App\Enums\SaleStatus;
 use App\Enums\SaleType;
 use App\Enums\SequenceType;
@@ -44,6 +45,19 @@ class Customer extends Model
     public function deliveries(): HasMany
     {
         return $this->hasMany(Delivery::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    /** Reste à encaisser sur les factures émises. */
+    public function balance(): float
+    {
+        $open = $this->invoices()->where('kind', InvoiceKind::Customer)->open();
+
+        return round((float) (clone $open)->sum('total') - (float) (clone $open)->sum('amount_paid'), 2);
     }
 
     /** Montant des commandes confirmées (non annulées). */

@@ -111,6 +111,18 @@ class InvoicePolicy extends CompanyResourcePolicy
 - Un document confirmé n'est plus modifiable ; une erreur se corrige par annulation (et annulation des livraisons).
 - Lignes (`sale_lines`, `delivery_lines`) : pas de `company_id`, elles sont rattachées à l'entreprise par leur document.
 
+## 8 ter. Achats et factures
+
+- Tout document à lignes (devis, commande, commande fournisseur, facture) écrit ses lignes par `DocumentLines::sync()`
+  (calcul serveur des totaux) et valide ses lignes avec le trait `ValidatesDocumentLines` ; l'éditeur de lignes est la vue
+  partagée `documents._lines_editor` (`priceField` = `sale_price` ou `purchase_price`).
+- `invoices` regroupe factures clients, avoirs et factures fournisseurs (`InvoiceKind`). `InvoicePolicy` choisit les permissions
+  ventes ou achats selon la nature : `authorize('viewAny', [Invoice::class, InvoiceKind::Supplier])`.
+- Brouillon sans numéro ; `IssueInvoice` attribue le numéro **dans la transaction** (un échec n'en consomme pas) ;
+  une facture émise est figée et s'annule par `CancelInvoice` (avoir imputé, remise en stock si `stock_moved`).
+- Réceptions : `ReceivePurchaseOrder` (entrée au coût net, mise à jour du prix d'achat) ; annulation = sortie inverse.
+- Données de démonstration : un seeder idempotent par module, appelés par `DemoModulesSeeder` (lancé par l'installeur).
+
 ## 9. API mobile
 
 - Versionnée (`/api/v1`), authentification Sanctum (jeton Bearer), entreprise via `X-Company-Id`.

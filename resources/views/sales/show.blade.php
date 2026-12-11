@@ -3,6 +3,7 @@
 @php($isQuote = $sale->isQuote())
 @php($S = App\Enums\SaleStatus::class)
 @php($base = 'sales.'.$type->slug())
+@php($activeInvoice = $sale->isOrder() ? $sale->invoices->firstWhere(fn ($i) => $i->status !== App\Enums\InvoiceStatus::Cancelled) : null)
 @section('title', $type->label().' '.$sale->number)
 
 @section('content')
@@ -32,6 +33,11 @@
                         <a href="{{ route('sales.orders.deliver', $sale) }}" class="btn btn-primary">🚚 Livrer</a>
                     @endcan
                 @endif
+                @if (in_array($sale->status, [$S::Confirmed, $S::PartiallyDelivered, $S::Delivered], true) && ! $activeInvoice)
+                    @can('create', [App\Models\Invoice::class, App\Enums\InvoiceKind::Customer])
+                        <form method="POST" action="{{ route('sales.orders.invoice', $sale) }}" class="inline">@csrf<button class="btn btn-light">💶 Facturer</button></form>
+                    @endcan
+                @endif
             @endif
         @endcan
     </x-page-header>
@@ -58,6 +64,10 @@
             <span class="stat-note">{{ $sale->customer->phone ?: $sale->customer->code }}</span>
         </article>
     </section>
+
+    @if ($activeInvoice)
+        <div class="alert alert-info">Facturée : <a href="{{ route('invoices.show', $activeInvoice) }}">{{ $activeInvoice->displayNumber() }}</a> ({{ $activeInvoice->statusLabel() }}).</div>
+    @endif
 
     @if ($sale->quote || $sale->order)
         <div class="alert alert-info">

@@ -90,6 +90,11 @@ class Sale extends Model
         return $this->hasMany(Delivery::class);
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function scopeOfType(Builder $query, SaleType $type): void
     {
         $query->where('type', $type);

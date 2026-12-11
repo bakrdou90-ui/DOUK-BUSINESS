@@ -112,7 +112,7 @@ abstract class SaleDocumentController extends Controller
         $this->authorize('view', $sale);
 
         return view('sales.show', [
-            'sale' => $sale->load(['customer', 'warehouse', 'user', 'lines.product', 'quote', 'order', 'deliveries.warehouse']),
+            'sale' => $sale->load(['customer', 'warehouse', 'user', 'lines.product', 'quote', 'order', 'deliveries.warehouse', 'invoices']),
             'type' => $this->type(),
         ]);
     }
