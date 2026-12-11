@@ -152,6 +152,14 @@ class InvoicePolicy extends CompanyResourcePolicy
 - Les réponses passent par des **Resources** (`app/Http/Resources`) ; les recherches par les classes de `app/Queries`
   pour rester identiques au web.
 
+## 9 bis. Exploitation
+
+- Commandes : `douk:backup` (sauvegarde SQL compressée, `App\Services\Backup\DatabaseBackup`, sans outil externe),
+  `douk:check` (contrôle de production, code de sortie 1 si un point bloquant échoue),
+  `douk:accounting-backfill` (écritures manquantes, idempotent).
+- Tâches planifiées dans `routes/console.php` ; paramètres dans `config/douk.php` (`backup.*`).
+- Les sauvegardes ne sont accessibles qu'au super administrateur (gate `manage-backups`), nom de fichier validé.
+
 ## 10. Base de données
 
 - **Migrations non destructives** : `Schema::hasTable` / `hasColumn` avant création, jamais de suppression de données.

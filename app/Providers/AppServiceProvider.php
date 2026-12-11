@@ -52,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Le super administrateur a accès à tout.
         Gate::before(fn (User $user) => $user->isSuperAdmin() ? true : null);
+        Gate::define('manage-backups', fn (User $user) => false); // réservé au super administrateur (Gate::before)
 
         // Une « gate » par permission, évaluée dans l'entreprise active : @can('products.manage')
         foreach (Permission::cases() as $permission) {

@@ -41,6 +41,12 @@ if ((Get-Content '.env') -match '^DB_CONNECTION=sqlite' -and -not (Test-Path 'da
     New-Item -ItemType File 'database\database.sqlite' | Out-Null
 }
 
+if (-not $nouveau) {
+    Etape "Sauvegarde de la base avant la mise a jour (storage\app\backups)"
+    & php artisan douk:backup
+    if ($LASTEXITCODE -ne 0) { Write-Host "Attention : sauvegarde impossible, la mise a jour continue." -ForegroundColor Yellow }
+}
+
 Etape "Creation / mise a jour des tables (aucune donnee supprimee)"
 Lancer php @('artisan', 'migrate', '--force')
 Lancer php @('artisan', 'db:seed', '--force')

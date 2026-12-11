@@ -58,4 +58,11 @@ return [
         'email' => env('SUPER_ADMIN_EMAIL'),
         'password' => env('SUPER_ADMIN_PASSWORD'),
     ],
+
+    // Sauvegardes de la base (commande douk:backup, planifiée chaque nuit).
+    'backup' => [
+        'path' => env('BACKUP_PATH'), // vide = storage/app/backups
+        'keep' => (int) env('BACKUP_KEEP', 14), // nombre de sauvegardes conservées
+        'time' => env('BACKUP_TIME', '02:15'), // heure de la sauvegarde automatique
+    ],
 ];

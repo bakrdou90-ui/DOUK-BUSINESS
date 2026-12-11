@@ -55,5 +55,6 @@ return [
     'Administration' => [
         ['label' => 'Journal d\'audit', 'route' => 'audit.index', 'icon' => '🛡', 'permission' => Permission::AuditView, 'active' => 'audit.*'],
         ['label' => 'Utilisateurs', 'route' => 'admin.users.index', 'icon' => '🔐', 'active' => 'admin.users.*', 'scope' => 'global', 'super_admin' => true],
+        ['label' => 'Sauvegardes', 'route' => 'admin.backups.index', 'icon' => '💾', 'active' => 'admin.backups.*', 'scope' => 'global', 'super_admin' => true],
     ],
 ];

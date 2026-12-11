@@ -17,7 +17,7 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | 7 | Comptabilité et ressources humaines | ✅ Livrée |
 | 8 | Tableau de bord et rapports | ✅ Livrée |
 | 9 | API et interface mobile | ✅ Livrée |
-| 10 | Tests, sauvegardes et hébergement | ⏳ |
+| 10 | Tests, sauvegardes et hébergement | ✅ Livrée |
 
 ## Installation rapide sous Windows (Laravel Herd)
 
@@ -187,6 +187,19 @@ Le seeder ne modifie jamais un compte existant.
 - **Application installable (PWA)** : icône sur l'écran d'accueil (Android, iPhone, ordinateur), raccourcis
   « Nouvelle commande » / « Encaisser », page hors connexion ; aucune donnée d'entreprise conservée sur l'appareil.
 
+## Contenu de la phase 10 — tests, sauvegardes et hébergement
+
+- **Sauvegardes automatiques** de la base (MySQL ou SQLite) chaque nuit à 02:15, compressées (`.sql.gz`),
+  les 14 plus récentes conservées (`BACKUP_TIME`, `BACKUP_KEEP`, `BACKUP_PATH` dans `.env`).
+  Manuellement : `php artisan douk:backup`.
+- Page **Sauvegardes** (super administrateur) : créer, télécharger, supprimer une sauvegarde.
+- **Contrôle de production** : `php artisan douk:check` vérifie la configuration (débogage, HTTPS, cookies sécurisés,
+  e-mails, base de données et migrations, droits d’écriture, sauvegardes récentes).
+- Tâches planifiées : sauvegarde, purge des jetons API expirés et des liens de réinitialisation.
+- Guides : **[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)** (serveur VPS Ubuntu, hébergement mutualisé, mise à jour,
+  restauration) et **[docs/SECURITE.md](docs/SECURITE.md)** (mesures en place et liste de contrôle).
+- Suite de tests complète exécutée sur SQLite et MySQL 8 (intégration continue GitHub).
+
 ### Mettre à jour une installation existante (Windows / Herd)
 
 ```
@@ -219,27 +232,28 @@ intégration continue GitHub sur MySQL 8.4.
 
 ```
 app/
-  Actions/               Company/ (CreateCompany, AddMember, ManageMembership), Inventory/ (SaveProduct, SaveWarehouse, DeleteCategory)
-  Enums/                 UserStatus, LoginChannel, CompanyRole, Permission, ProductType, StockMovementType, SequenceType
+  Actions/               logique métier par module (Company, Inventory, Sales, Purchases, Finance, HR…)
+  Console/Commands/      douk:backup, douk:check, douk:accounting-backfill
+  Enums/                 statuts, rôles, permissions, types de documents et de mouvements
   Exceptions/            BusinessRuleException (règles métier → message utilisateur)
-  Http/Controllers/      Auth/, Api/V1/, Admin/, Company/, Inventory/, (Sales/, Purchases/, Finance/, HR/ à venir)
+  Http/Controllers/      Auth/, Account/, Admin/, Company/, Inventory/, Sales/, Purchases/, Invoicing/, Finance/, Accounting/, HR/, Reports/, Api/V1/
   Http/Middleware/       SecurityHeaders, EnsureUserIsActive, SetLocale, SetCurrentCompany
   Http/Requests/         validation des formulaires par module
-  Models/                User, Company, CompanyMembership, Category, Product, Warehouse, StockLevel, StockMovement…
-  Http/Resources/        format JSON de l'API (UserResource, CompanyResource, ProductResource)
-  Models/Concerns/       BelongsToCompany (isolation par entreprise), RecordsActivity (journal d'audit)
+  Http/Resources/        format JSON de l'API
+  Models/                modèles ; Concerns/ : BelongsToCompany (isolation), RecordsActivity (audit)
   Policies/              une Policy par modèle (base CompanyResourcePolicy)
-  Queries/               recherches partagées web + API (ProductSearch)
-  Services/              AuthService, StockService, SequenceService, ActivityLogger
-  View/Composers/        données du gabarit principal (menu, sélecteur d'entreprise)
+  Queries/               recherches partagées web + API
+  Services/              Auth, Stock, Sequence, comptabilité (Ledger, AutoPosting), Reports, Backup…
+  Support/               CurrentCompany (entreprise active), Format (dates, nombres, montants)
+  View/                  composants (graphiques SVG) et composers (menu)
+config/douk.php          paramètres de l'application (sauvegardes, jetons API…)
 config/navigation.php    menu principal et permissions associées
-  Support/               CurrentCompany (entreprise active), Format (nombres et montants)
-config/douk.php          paramètres propres à l'application
+docs/                    ARCHITECTURE.md, API.md, DEPLOIEMENT.md, SECURITE.md
 lang/fr/                 traductions françaises
-routes/web/              routes par module (auth, platform, company, inventory)
-docs/ARCHITECTURE.md     règles de construction
-public/css, public/js    interface (aucune compilation nécessaire)
-resources/views/         layouts, auth, dashboard, errors, + un dossier par module
+public/                  css, js, icônes, manifest et service worker (aucune compilation)
+resources/views/         layouts, composants + un dossier par module
+routes/web/              routes par module ; routes/api.php (API v1) ; routes/console.php (tâches planifiées)
+scripts/                 installateur Windows
 tests/Feature, tests/Unit
 ```
 
@@ -251,10 +265,14 @@ php artisan test
 
 ## Production
 
-Dans `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `APP_URL=https://…`, configuration `MAIL_*` pour l'envoi des e-mails de réinitialisation. Puis :
+Le guide complet est dans **[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)** ; la liste de contrôle de sécurité dans
+**[docs/SECURITE.md](docs/SECURITE.md)**. En résumé :
 
 ```bash
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
 php artisan optimize
+php artisan douk:check
 ```
+
+Puis activer la tâche cron `* * * * * php /chemin/artisan schedule:run` (sauvegardes et nettoyages automatiques).
