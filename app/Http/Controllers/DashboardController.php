@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InvoiceKind;
 use App\Enums\SaleStatus;
 use App\Enums\SaleType;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
+use App\Models\TreasuryAccount;
 use App\Models\User;
+use App\Services\Reports\BusinessReports;
 use App\Support\CurrentCompany;
 use App\Support\Format;
 use Illuminate\Http\Request;
@@ -43,7 +47,32 @@ class DashboardController extends Controller
         return collect($steps)->every('done') ? null : $steps;
     }
 
-    public function __invoke(Request $request, CurrentCompany $current): View
+    /**
+     * Indicateurs financiers et graphiques (chacun seulement si l'utilisateur a la permission du module).
+     *
+     * @return array<string, mixed>
+     */
+    private function finance(User $user, BusinessReports $reports): array
+    {
+        $data = [];
+        if ($user->can('sales.view')) {
+            $data['revenue'] = $reports->revenueLastMonths(12);
+            $data['receivables'] = (float) Invoice::ofKind(InvoiceKind::Customer)->open()->sum(DB::raw('total - amount_paid'));
+            $data['overdue'] = (float) Invoice::ofKind(InvoiceKind::Customer)->overdue()->sum(DB::raw('total - amount_paid'));
+        }
+        if ($user->can('purchases.view')) {
+            $data['payables'] = (float) Invoice::ofKind(InvoiceKind::Supplier)->open()->sum(DB::raw('total - amount_paid'));
+        }
+        if ($user->can('finance.view')) {
+            $currency = app(CurrentCompany::class)->get()->currency;
+            $data['treasury'] = TreasuryAccount::where('is_active', true)->where('currency', $currency)->get()->sum(fn ($a) => $a->balance());
+            $data['cashflow'] = $reports->cashFlow(now()->startOfMonth()->subMonths(5)->toDateString(), now()->toDateString());
+        }
+
+        return $data;
+    }
+
+    public function __invoke(Request $request, CurrentCompany $current, BusinessReports $reports): View
     {
         $user = $request->user();
         $canStock = $user->can('stock.view');
@@ -82,6 +111,7 @@ class DashboardController extends Controller
             'recentSales' => $canSales ? Sale::with('customer')->latest('issued_on')->latest('id')->limit(6)->get() : collect(),
             'recentLogins' => $user->loginActivities()->latest('created_at')->limit(5)->get(),
             'onboarding' => $this->onboarding($user, $current),
+            'finance' => $this->finance($user, $reports),
         ]);
     }
 }

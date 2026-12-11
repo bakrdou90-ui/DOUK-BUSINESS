@@ -30,5 +30,6 @@ Route::middleware(['auth', 'active'])->group(function () {
         require __DIR__.'/web/finance.php';
         require __DIR__.'/web/accounting.php';
         require __DIR__.'/web/hr.php';
+        require __DIR__.'/web/reports.php';
     });
 });

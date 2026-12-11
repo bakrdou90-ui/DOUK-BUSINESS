@@ -50,7 +50,7 @@ return [
         ['label' => 'Paie', 'route' => 'hr.payslips.index', 'icon' => '💵', 'permission' => Permission::HrView, 'active' => ['hr.payslips.*', 'hr.contributions.*']],
     ],
     'Pilotage' => [
-        ['label' => 'Rapports', 'route' => null, 'icon' => '📈', 'phase' => 8],
+        ['label' => 'Rapports', 'route' => 'reports.index', 'icon' => '📈', 'permission' => Permission::ReportsView, 'active' => 'reports.*'],
     ],
     'Administration' => [
         ['label' => 'Journal d\'audit', 'route' => 'audit.index', 'icon' => '🛡', 'permission' => Permission::AuditView, 'active' => 'audit.*'],

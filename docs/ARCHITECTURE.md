@@ -139,6 +139,13 @@ class InvoicePolicy extends CompanyResourcePolicy
 - RH : `Actions\HR\ManageLeave` (jours ouvrables lundi-samedi, solde, chevauchements) et `Actions\HR\Payroll`
   (`compute`, `prepare`, `confirm`, `pay` → opération de trésorerie `salary_payment`, `cancel`).
 
+## 8 quinquies. Rapports
+
+- `Services\Reports\BusinessReports` concentre les requêtes d'agrégation (toujours filtrées sur `CurrentCompany`),
+  compatibles SQLite / MySQL / PostgreSQL (`monthExpression`). Chiffre d'affaires = factures clients émises − avoirs.
+- `Reports\ReportController` : une action par rapport, `?export=csv` pour l'export ; accès = `reports.view` + permission du module.
+- Graphiques : composant `<x-bar-chart>` (`App\View\Components\BarChart`), SVG rendu côté serveur, sans JavaScript.
+
 ## 9. API mobile
 
 - Versionnée (`/api/v1`), authentification Sanctum (jeton Bearer), entreprise via `X-Company-Id`.

@@ -334,3 +334,30 @@ tr.cancelled td.actions, tr.cancelled td:last-child { text-decoration: none; }
 .payslip-table td.num, .payslip-table th.num { text-align: right; white-space: nowrap; }
 .leave-balance { font-size: 1.6rem; font-weight: 700; }
 .table-compact th, .table-compact td { padding: .5rem .55rem; font-size: .88rem; }
+
+/* Phase 8 : graphiques SVG et rapports */
+.chart { margin: 0; }
+.chart-svg { width: 100%; height: auto; display: block; }
+.chart-grid { stroke: #e2e8f0; stroke-width: 1; }
+.chart-axis { stroke: #94a3b8; stroke-width: 1; }
+.chart-tick { fill: var(--muted); font-size: 11px; }
+.chart-hit { fill: transparent; }
+.chart-column:hover .chart-hit, .chart-column:focus .chart-hit { fill: rgba(148, 163, 184, .12); }
+.chart-column:focus { outline: none; }
+.chart-bar.series-1, .legend-swatch.series-1 { fill: #257de0; background: #257de0; }
+.chart-bar.series-2, .legend-swatch.series-2 { fill: #f47230; background: #f47230; }
+.chart-legend { display: flex; gap: 1rem; font-size: .85rem; color: var(--muted); margin-bottom: .5rem; }
+.legend-item { display: inline-flex; align-items: center; gap: .4rem; }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.report-card { display: block; color: inherit; text-decoration: none; }
+.report-card:hover { border-color: var(--primary); }
+.report-card h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.report-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+.presets { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .75rem; }
+.presets a { font-size: .85rem; }
+.bar-inline { height: 8px; border-radius: 4px; background: #257de0; display: block; min-width: 2px; }
+.result-positive { color: var(--success); }
+.result-negative { color: var(--danger); }
+@media (max-width: 768px) { .hide-mobile { display: none !important; } }
+.block { display: block; }

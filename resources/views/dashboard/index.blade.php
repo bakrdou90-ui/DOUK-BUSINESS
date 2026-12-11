@@ -69,6 +69,60 @@
         @endif
     </section>
 
+    @if ($finance)
+        <section class="grid grid-4">
+            @isset($finance['treasury'])
+                <a href="{{ route('finance.accounts.index') }}" class="card stat stat-link">
+                    <span class="stat-label">Trésorerie disponible</span>
+                    <strong class="stat-value">{{ App\Support\Format::money($finance['treasury'], $company->currency) }}</strong>
+                    <span class="stat-note">Caisses, banques, mobile money</span>
+                </a>
+            @endisset
+            @isset($finance['receivables'])
+                <a href="{{ route('reports.aging') }}" class="card stat stat-link">
+                    <span class="stat-label">Créances clients</span>
+                    <strong class="stat-value">{{ App\Support\Format::money($finance['receivables'], $company->currency) }}</strong>
+                    <span class="stat-note">Factures à encaisser</span>
+                </a>
+                <a href="{{ route('invoices.index', ['status' => 'overdue']) }}" class="card stat stat-link">
+                    <span class="stat-label">Dont en retard</span>
+                    <strong @class(['stat-value', 'amount-out' => $finance['overdue'] > 0])>{{ App\Support\Format::money($finance['overdue'], $company->currency) }}</strong>
+                    <span class="stat-note">Échéance dépassée</span>
+                </a>
+            @endisset
+            @isset($finance['payables'])
+                <a href="{{ route('reports.aging', ['side' => 'suppliers']) }}" class="card stat stat-link">
+                    <span class="stat-label">Dettes fournisseurs</span>
+                    <strong class="stat-value">{{ App\Support\Format::money($finance['payables'], $company->currency) }}</strong>
+                    <span class="stat-note">Factures à payer</span>
+                </a>
+            @endisset
+        </section>
+
+        <div class="grid grid-2">
+            @isset($finance['revenue'])
+                <section class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Chiffre d'affaires HT — 12 mois</h3>
+                        @can('reports.view')<a href="{{ route('reports.sales', ['by' => 'month']) }}" class="link-small">Détail →</a>@endcan
+                    </div>
+                    <x-bar-chart :labels="$finance['revenue']->pluck('label')->all()" :series="[['name' => 'CA HT', 'values' => $finance['revenue']->pluck('value')->all()]]" title="Chiffre d'affaires des 12 derniers mois" :width="520" :height="260" />
+                </section>
+            @endisset
+            @isset($finance['cashflow'])
+                <section class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Encaissements et décaissements — 6 mois</h3>
+                        @can('reports.view')<a href="{{ route('reports.cash-flow') }}" class="link-small">Détail →</a>@endcan
+                    </div>
+                    <x-bar-chart :labels="$finance['cashflow']->pluck('short')->all()"
+                                 :series="[['name' => 'Encaissements', 'values' => $finance['cashflow']->pluck('in')->all()], ['name' => 'Décaissements', 'values' => $finance['cashflow']->pluck('out')->all()]]"
+                                 title="Encaissements et décaissements des 6 derniers mois" :width="480" :height="260" />
+                </section>
+            @endisset
+        </div>
+    @endif
+
     @if ($stats['sales_month'] !== null)
         <section class="grid grid-4">
             <a href="{{ route('sales.orders.index', ['from' => now(App\Support\Format::timezone())->startOfMonth()->toDateString()]) }}" class="card stat stat-link">

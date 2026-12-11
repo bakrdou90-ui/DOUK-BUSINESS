@@ -15,7 +15,7 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | 5 | Achats et facturation | ✅ Livrée |
 | 6 | Caisse, banques et multidevises | ✅ Livrée |
 | 7 | Comptabilité et ressources humaines | ✅ Livrée |
-| 8 | Tableau de bord et rapports | ⏳ |
+| 8 | Tableau de bord et rapports | ✅ Livrée |
 | 9 | API et interface mobile | ⏳ |
 | 10 | Tests, sauvegardes et hébergement | ⏳ |
 
@@ -165,6 +165,18 @@ Le seeder ne modifie jamais un compte existant.
   bulletin imprimable, livre de paie exportable.
 - Mise à jour : la commande `php artisan douk:accounting-backfill` (lancée par l'installeur) comptabilise les factures et
   règlements déjà enregistrés, une seule fois.
+
+## Contenu de la phase 8 — Tableau de bord et rapports
+
+- **Tableau de bord** : trésorerie disponible, créances clients (dont en retard), dettes fournisseurs, graphiques du chiffre d'affaires
+  sur 12 mois et des encaissements / décaissements sur 6 mois (chaque bloc n'apparaît qu'avec la permission du module).
+- **Rapports** (menu « Rapports », permission « Voir les rapports ») filtrables par période (ce mois, mois dernier, trimestre, année…)
+  et exportables vers Excel :
+  ventes par client / produit / mois, marges par produit, achats par fournisseur / mois, balance âgée clients et fournisseurs
+  (non échu, 30, 60, 90 jours et plus), valorisation du stock par dépôt et catégorie, flux de trésorerie mensuels et dépenses
+  par catégorie, compte de résultat simplifié issu de la comptabilité.
+- Graphiques SVG générés par le serveur (aucune bibliothèque externe, compatibles avec la politique de sécurité du contenu),
+  détail au survol de chaque colonne.
 
 ### Mettre à jour une installation existante (Windows / Herd)
 
