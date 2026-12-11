@@ -39,7 +39,7 @@ class Company extends Model
             $company->timezone ??= config('douk.default_timezone');
         });
 
-        // Chaque nouvelle entreprise reçoit un dépôt principal.
+        // Chaque nouvelle entreprise reçoit un dépôt principal, une caisse et les catégories de dépenses usuelles.
         static::created(function (Company $company) {
             Warehouse::create([
                 'company_id' => $company->id,
@@ -47,7 +47,26 @@ class Company extends Model
                 'code' => 'PRINC',
                 'is_default' => true,
             ]);
+            static::createTreasuryDefaults($company);
         });
+    }
+
+    /** Caisse principale et catégories de recettes / dépenses (uniquement si l'entreprise n'en a pas). */
+    public static function createTreasuryDefaults(Company $company): void
+    {
+        if (! TreasuryAccount::withoutGlobalScope('company')->where('company_id', $company->id)->exists()) {
+            (new TreasuryAccount)->forceFill([
+                'company_id' => $company->id, 'name' => 'Caisse principale', 'type' => 'cash',
+                'currency' => $company->currency, 'is_default' => true,
+            ])->save();
+        }
+        if (! TransactionCategory::withoutGlobalScope('company')->where('company_id', $company->id)->exists()) {
+            foreach (TreasuryAccount::DEFAULT_CATEGORIES as $direction => $names) {
+                foreach ($names as $name) {
+                    (new TransactionCategory)->forceFill(['company_id' => $company->id, 'direction' => $direction, 'name' => $name])->save();
+                }
+            }
+        }
     }
 
     public static function uniqueSlug(string $name): string

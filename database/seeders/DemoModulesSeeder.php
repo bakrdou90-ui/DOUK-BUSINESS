@@ -16,6 +16,7 @@ class DemoModulesSeeder extends Seeder
         $this->call([
             DemoSalesSeeder::class,
             DemoPurchasesSeeder::class,
+            DemoTreasurySeeder::class,
         ]);
     }
 }

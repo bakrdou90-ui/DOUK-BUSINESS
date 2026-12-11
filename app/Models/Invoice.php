@@ -108,6 +108,11 @@ class Invoice extends Model
         return $this->hasMany(InvoiceLine::class)->orderBy('position')->orderBy('id');
     }
 
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(PaymentAllocation::class);
+    }
+
     public function scopeOfKind(Builder $query, InvoiceKind|array $kind): void
     {
         $query->whereIn('kind', is_array($kind) ? $kind : [$kind]);

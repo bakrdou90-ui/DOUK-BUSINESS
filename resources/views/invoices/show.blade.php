@@ -20,6 +20,13 @@
                 </form>
             @endif
         @endcan
+        @if (in_array($invoice->status, App\Enums\InvoiceStatus::open(), true))
+            @can('create', App\Models\Payment::class)
+                <a href="{{ route('finance.payments.create', ['kind' => $purchase ? 'supplier_payment' : 'customer_payment', 'partner' => $partner?->id, 'invoice' => $invoice->id]) }}" class="btn btn-primary">
+                    {{ $purchase ? '💸 Enregistrer un paiement' : '💰 Encaisser' }}
+                </a>
+            @endcan
+        @endif
     </x-page-header>
 
     @if ($invoice->isDraft())
@@ -70,6 +77,28 @@
             @if ($invoice->notes)<dt>Remarques</dt><dd class="pre-line">{{ $invoice->notes }}</dd>@endif
         </dl>
     </section>
+
+    @if ($invoice->allocations->isNotEmpty())
+        <section class="card">
+            <h3 class="card-title">Règlements</h3>
+            <table class="table table-stack">
+                <thead><tr><th>Opération</th><th>Date</th><th>Compte</th><th class="text-right">Montant imputé</th><th>État</th></tr></thead>
+                <tbody>
+                    @foreach ($invoice->allocations as $allocation)
+                        <tr @class(['cancelled' => $allocation->payment->isCancelled()])>
+                            <td>
+                                @can('view', $allocation->payment)<a href="{{ route('finance.payments.show', $allocation->payment) }}">{{ $allocation->payment->number }}</a>@else {{ $allocation->payment->number }} @endcan
+                            </td>
+                            <td>{{ $allocation->payment->paid_on->format('d/m/Y') }}</td>
+                            <td>{{ $allocation->payment->account->name }}</td>
+                            <td class="text-right">{{ App\Support\Format::money($allocation->amount) }}</td>
+                            <td>{{ $allocation->payment->isCancelled() ? 'Annulé' : 'Validé' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </section>
+    @endif
 
     @can('update', $invoice)
         <div class="danger-zone">

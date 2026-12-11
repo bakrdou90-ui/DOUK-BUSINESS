@@ -13,7 +13,7 @@ ERP professionnel multi-entreprises : entreprises, utilisateurs, produits et sto
 | 3 | Produits, catégories et stocks | ✅ Livrée |
 | 4 | Clients, fournisseurs et ventes | ✅ Livrée |
 | 5 | Achats et facturation | ✅ Livrée |
-| 6 | Caisse, banques et multidevises | ⏳ |
+| 6 | Caisse, banques et multidevises | ✅ Livrée |
 | 7 | Comptabilité et ressources humaines | ⏳ |
 | 8 | Tableau de bord et rapports | ⏳ |
 | 9 | API et interface mobile | ⏳ |
@@ -131,6 +131,21 @@ Le seeder ne modifie jamais un compte existant.
 - **Factures fournisseurs** (FF-2026-00001) : saisie avec le n° de facture du fournisseur, depuis une commande ou directement.
 - Suivi des **restes à encaisser / à payer** et des factures **en retard** (pastille dans le menu, filtre « En retard »), sur les fiches clients et fournisseurs.
 - Impression A4 des factures et avoirs avec le montant en toutes lettres ; exports Excel.
+
+## Contenu de la phase 6 — Caisse, banques et multidevises
+
+- **Comptes de trésorerie** : caisses, comptes bancaires et mobile money (Wave, Orange Money), chacun dans sa devise,
+  avec solde d'ouverture. Chaque entreprise reçoit une « Caisse principale » (les entreprises existantes aussi, sans autre changement).
+- **Encaissements clients / paiements fournisseurs** (ENC-2026-00001, DEC-2026-00001) imputés sur les factures :
+  au choix facture par facture, ou automatiquement sur les plus anciennes ; la facture passe « payée en partie » puis « payée ».
+  Bouton « Encaisser » sur chaque facture ; reçu imprimable avec le montant en lettres.
+- **Recettes et dépenses diverses** classées par catégories (loyer, électricité, transport…, personnalisables).
+- **Virements entre comptes** (VIR-2026-00001), y compris entre devises (montant reçu saisi ou calculé).
+- **Multidevises** : taux de change datés (1 EUR = 655,957 XOF…), chaque opération garde son taux et sa contre-valeur en monnaie de l'entreprise.
+- **Relevé de compte** par période avec solde progressif, export Excel ; une caisse ou un compte mobile money ne peut pas passer en négatif
+  (un compte bancaire peut être à découvert) ; une opération ne se supprime pas, elle s'annule (les factures redeviennent dues).
+- **Soldes clients / fournisseurs** : reste dû, part échue, plus ancienne échéance, bouton « Encaisser » / « Payer ».
+- **Plafond de crédit** : une commande ne peut pas être confirmée si elle fait dépasser le plafond du client.
 
 ### Mettre à jour une installation existante (Windows / Herd)
 

@@ -196,6 +196,32 @@
         showStock();
     }
 
+    // Liste qui recharge la page avec la valeur choisie (ex. client d'un règlement → ses factures)
+    document.querySelectorAll('[data-navigate-on-change]').forEach(function (select) {
+        select.addEventListener('change', function () {
+            var url = new URL(select.getAttribute('data-navigate-on-change'), window.location.origin);
+            if (select.value) {
+                url.searchParams.set(select.getAttribute('data-param') || 'id', select.value);
+            }
+            window.location.assign(url.toString());
+        });
+    });
+
+    // Règlement : le montant suit la somme des imputations saisies
+    var amountInput = document.querySelector('[data-payment-amount]');
+    var allocationInputs = document.querySelectorAll('[data-allocation]');
+    if (amountInput && allocationInputs.length) {
+        allocationInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+                var sum = 0;
+                allocationInputs.forEach(function (other) { sum += parseNumber(other.value); });
+                if (sum > 0) {
+                    amountInput.value = (Math.round(sum * 100) / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace(/\u202f|\u00a0/g, ' ');
+                }
+            });
+        });
+    }
+
     // Empêche le double envoi des formulaires
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function () {

@@ -6,6 +6,7 @@ use App\Enums\SaleStatus;
 use App\Enums\SaleType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Sale;
+use App\Support\Format;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -63,6 +64,17 @@ class ChangeSaleStatus
 
         if ($order->lines()->doesntExist()) {
             throw new BusinessRuleException('Ajoutez au moins une ligne avant de confirmer la commande.');
+        }
+
+        $customer = $order->customer;
+        if ($customer && (float) $customer->credit_limit > 0) {
+            $exposure = $customer->balance() + (float) $order->total;
+            if ($exposure > (float) $customer->credit_limit + 0.009) {
+                throw new BusinessRuleException(sprintf(
+                    'Plafond de crédit dépassé pour %s : %s dus + %s de commande > plafond de %s. Encaissez un règlement ou relevez le plafond.',
+                    $customer->name, Format::money($customer->balance()), Format::money($order->total), Format::money($customer->credit_limit)
+                ));
+            }
         }
 
         $order->confirmed_at = now();

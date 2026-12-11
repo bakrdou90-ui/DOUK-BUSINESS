@@ -20,6 +20,9 @@ enum SequenceType: string
     case Invoice = 'invoice';
     case CreditNote = 'credit_note';
     case SupplierInvoice = 'supplier_invoice';
+    case PaymentIn = 'payment_in';
+    case PaymentOut = 'payment_out';
+    case Transfer = 'transfer';
 
     public function prefix(): string
     {
@@ -36,6 +39,9 @@ enum SequenceType: string
             self::Invoice => 'FAC',
             self::CreditNote => 'AV',
             self::SupplierInvoice => 'FF',
+            self::PaymentIn => 'ENC',
+            self::PaymentOut => 'DEC',
+            self::Transfer => 'VIR',
         };
     }
 

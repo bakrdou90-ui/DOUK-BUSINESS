@@ -121,6 +121,9 @@ class InvoicePolicy extends CompanyResourcePolicy
 - Brouillon sans numéro ; `IssueInvoice` attribue le numéro **dans la transaction** (un échec n'en consomme pas) ;
   une facture émise est figée et s'annule par `CancelInvoice` (avoir imputé, remise en stock si `stock_moved`).
 - Réceptions : `ReceivePurchaseOrder` (entrée au coût net, mise à jour du prix d'achat) ; annulation = sortie inverse.
+- Trésorerie : `RecordPayment` (règlements imputés, recettes / dépenses), `TransferFunds` (deux opérations liées),
+  `CancelPayment` (jamais de suppression) ; `InvoiceBalance::refresh()` recalcule `amount_paid` et l'état d'une facture
+  à partir de ses imputations validées. Montant dans la devise du compte + `exchange_rate` + `amount_company`.
 - Données de démonstration : un seeder idempotent par module, appelés par `DemoModulesSeeder` (lancé par l'installeur).
 
 ## 9. API mobile

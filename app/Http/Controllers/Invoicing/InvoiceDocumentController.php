@@ -118,7 +118,7 @@ abstract class InvoiceDocumentController extends Controller
         $this->authorize('view', $invoice);
 
         return view('invoices.show', [
-            'invoice' => $invoice->load(['customer', 'supplier', 'sale', 'purchaseOrder', 'warehouse', 'user', 'lines.product', 'creditNote', 'creditedInvoice']),
+            'invoice' => $invoice->load(['customer', 'supplier', 'sale', 'purchaseOrder', 'warehouse', 'user', 'lines.product', 'creditNote', 'creditedInvoice', 'allocations.payment.account']),
             'kind' => $this->kind(),
         ]);
     }

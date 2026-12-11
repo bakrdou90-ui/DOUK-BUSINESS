@@ -41,7 +41,7 @@ return [
         ['label' => 'Factures fournisseurs', 'route' => 'supplier-invoices.index', 'icon' => '📄', 'permission' => Permission::PurchasesView, 'active' => 'supplier-invoices.*'],
     ],
     'Finances et gestion' => [
-        ['label' => 'Caisse et banques', 'route' => null, 'icon' => '💰', 'phase' => 6],
+        ['label' => 'Caisse et banques', 'route' => 'finance.accounts.index', 'icon' => '💰', 'permission' => Permission::FinanceView, 'active' => 'finance.*'],
         ['label' => 'Comptabilité', 'route' => null, 'icon' => '📒', 'phase' => 7],
         ['label' => 'Ressources humaines', 'route' => null, 'icon' => '🧑‍💼', 'phase' => 7],
         ['label' => 'Rapports', 'route' => null, 'icon' => '📈', 'phase' => 8],
