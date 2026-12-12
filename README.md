@@ -190,7 +190,7 @@ Le seeder ne modifie jamais un compte existant.
 ## Recherche globale
 
 Barre de recherche en haut de chaque page (raccourci clavier `/`) : clients, fournisseurs, produits, devis et commandes,
-factures, paiements et personnel de l'entreprise active, selon les droits de l'utilisateur. Un seul résultat ouvre directement la fiche.
+factures, paiements et personnel de l'entreprise active, selon les droits de l'utilisateur. Les résultats apparaissent pendant la saisie (flèches ↑ ↓ puis Entrée) ; un seul résultat ouvre directement la fiche.
 
 ## Contenu de la phase 10 — tests, sauvegardes et hébergement
 

@@ -24,6 +24,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('company')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::get('/search', SearchController::class)->name('search');
+        Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1')->name('search.suggest');
 
         require __DIR__.'/web/company.php';
         require __DIR__.'/web/inventory.php';

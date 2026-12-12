@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Queries\GlobalSearch;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,6 +27,23 @@ class SearchController extends Controller
             'term' => $term,
             'groups' => $groups,
             'tooShort' => $term !== '' && mb_strlen($term) < GlobalSearch::MIN_LENGTH,
+        ]);
+    }
+
+    /**
+     * Suggestions instantanées pendant la saisie (liste déroulante de la barre du haut).
+     */
+    public function suggest(Request $request, GlobalSearch $search): JsonResponse
+    {
+        $term = mb_substr(trim((string) $request->query('q')), 0, 100);
+
+        return response()->json([
+            'term' => $term,
+            'all_url' => route('search', ['q' => $term, 'direct' => 0]),
+            'groups' => $search->run($request->user(), $term, 4)->map(fn (array $group) => [
+                'label' => $group['label'],
+                'items' => $group['items'],
+            ])->values(),
         ]);
     }
 }

@@ -51,10 +51,12 @@
             <h1 class="page-title">@yield('title')</h1>
 
             @if ($layoutCompany)
-                <form method="GET" action="{{ route('search') }}" class="global-search" role="search">
+                <form method="GET" action="{{ route('search') }}" class="global-search" role="search" data-suggest-url="{{ route('search.suggest') }}">
                     <span class="global-search-icon" aria-hidden="true">⌕</span>
-                    <input type="search" name="q" value="{{ request()->routeIs('search') ? request('q') : '' }}" placeholder="Rechercher… (/)"
-                        aria-label="Rechercher dans l'entreprise" autocomplete="off" maxlength="100" data-global-search>
+                    <input type="search" name="q" value="{{ request()->routeIs('search') ? request('q') : '' }}" placeholder="Rechercher un client, produit, facture… (/)"
+                        aria-label="Rechercher dans l'entreprise" autocomplete="off" maxlength="100" data-global-search
+                        role="combobox" aria-expanded="false" aria-controls="global-search-results" aria-autocomplete="list">
+                    <div class="global-search-panel" id="global-search-results" role="listbox" hidden></div>
                 </form>
             @endif
 

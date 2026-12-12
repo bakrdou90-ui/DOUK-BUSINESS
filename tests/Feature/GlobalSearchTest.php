@@ -51,6 +51,18 @@ class GlobalSearchTest extends TestCase
         $this->get('/search?q=CPJ')->assertRedirect(route('products.show', $product));
     }
 
+    public function test_suggestions_are_returned_as_json(): void
+    {
+        $this->actingAsMember(CompanyRole::Owner);
+        $customer = Customer::factory()->create(['name' => 'Boutique Ndiaye']);
+
+        $this->getJson('/search/suggest?q=ndia')->assertOk()
+            ->assertJsonPath('groups.0.label', 'Clients')
+            ->assertJsonPath('groups.0.items.0.title', 'Boutique Ndiaye')
+            ->assertJsonPath('groups.0.items.0.url', route('customers.show', $customer));
+        $this->getJson('/search/suggest?q=n')->assertOk()->assertJsonCount(0, 'groups');
+    }
+
     public function test_like_wildcards_are_escaped(): void
     {
         $this->actingAsMember(CompanyRole::Owner);
