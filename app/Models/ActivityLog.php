@@ -74,6 +74,12 @@ class ActivityLog extends Model
         if ($value === null || $value === '') {
             return '—';
         }
+        // Valeurs structurées (ex. détail des cotisations d'un bulletin) : résumé, jamais de conversion brute
+        if (is_array($value) || is_object($value)) {
+            $count = is_countable($value) ? count($value) : 1;
+
+            return $count.' '.($count > 1 ? 'lignes' : 'ligne');
+        }
         if (is_bool($value) || in_array($field, ['is_active', 'is_default', 'track_stock', 'is_super_admin'], true)) {
             return $value ? 'oui' : 'non';
         }

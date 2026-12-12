@@ -16,6 +16,9 @@ class Payslip extends Model
 {
     use BelongsToCompany, RecordsActivity;
 
+    /** Le détail des cotisations est recalculé à chaque modification : les totaux suffisent dans le journal d'audit. */
+    protected array $auditExclude = ['details'];
+
     protected $attributes = ['status' => 'draft', 'overtime' => 0, 'bonuses' => 0, 'allowances' => 0, 'advances' => 0];
 
     protected $fillable = [

@@ -31,6 +31,19 @@ class AuditLogTest extends TestCase
         $this->get('/audit')->assertOk()->assertSee('Ciment')->assertSee('Prix de vente')->assertSee('5 500');
     }
 
+    public function test_audit_page_renders_structured_values(): void
+    {
+        [$user, $company] = $this->actingAsMember(CompanyRole::Owner);
+        // Ancienne entrée (avant correctif) : détail de bulletin journalisé sous forme de tableau
+        ActivityLog::forceCreate([
+            'company_id' => $company->id, 'user_id' => $user->id, 'event' => 'updated',
+            'subject_type' => 'App\\Models\\Payslip', 'subject_id' => 1, 'subject_label' => 'BP-0001',
+            'changes' => ['details' => ['old' => [['name' => 'IPRES']], 'new' => [['name' => 'IPRES'], ['name' => 'CSS']]]],
+        ]);
+
+        $this->get('/audit')->assertOk()->assertSee('BP-0001')->assertSee('2 lignes');
+    }
+
     public function test_role_changes_are_audited_and_secrets_are_never_logged(): void
     {
         [, $company] = $this->actingAsMember(CompanyRole::Owner);
