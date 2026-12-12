@@ -51,6 +51,14 @@
             <h1 class="page-title">@yield('title')</h1>
 
             @if ($layoutCompany)
+                <form method="GET" action="{{ route('search') }}" class="global-search" role="search">
+                    <span class="global-search-icon" aria-hidden="true">⌕</span>
+                    <input type="search" name="q" value="{{ request()->routeIs('search') ? request('q') : '' }}" placeholder="Rechercher… (/)"
+                        aria-label="Rechercher dans l'entreprise" autocomplete="off" maxlength="100" data-global-search>
+                </form>
+            @endif
+
+            @if ($layoutCompany)
                 <div class="company-menu" data-dropdown>
                     <button type="button" class="company-button" data-dropdown-toggle aria-haspopup="true" aria-expanded="false">
                         <span class="company-label">Entreprise</span>

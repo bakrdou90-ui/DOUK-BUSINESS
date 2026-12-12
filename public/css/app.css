@@ -364,3 +364,20 @@ tr.cancelled td.actions, tr.cancelled td:last-child { text-decoration: none; }
 .offline-card { text-align: center; max-width: 420px; margin: 10vh auto; }
 .offline-card img { border-radius: 14px; }
 .hint-list { margin: 0; padding-left: 1.2rem; color: var(--muted); line-height: 1.7; }
+
+/* ---------- Recherche globale ---------- */
+.global-search { position: relative; flex: 0 1 320px; min-width: 0; }
+.global-search input { width: 100%; padding: .5rem .75rem .5rem 2rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg, #f5f7fb); font: inherit; font-size: .9rem; color: var(--text); }
+.global-search input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); background: #fff; }
+.global-search-icon { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; pointer-events: none; }
+.search-group-header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .5rem; }
+.search-group-header h3 { margin: 0; font-size: 1rem; }
+.search-results { list-style: none; margin: 0; padding: 0; }
+.search-results li + li { border-top: 1px solid var(--border); }
+.search-results a { display: flex; flex-direction: column; gap: .15rem; padding: .6rem .25rem; color: var(--text); }
+.search-results a:hover { background: var(--primary-soft); text-decoration: none; }
+kbd { display: inline-block; padding: 0 .4rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; font-size: .85em; background: #fff; }
+@media (max-width: 900px) {
+    .page-title { display: none; }
+    .global-search { flex: 1 1 auto; }
+}

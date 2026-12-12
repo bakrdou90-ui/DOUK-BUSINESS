@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,6 +23,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::middleware('company')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/search', SearchController::class)->name('search');
 
         require __DIR__.'/web/company.php';
         require __DIR__.'/web/inventory.php';

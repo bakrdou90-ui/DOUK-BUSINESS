@@ -34,6 +34,15 @@
             document.body.classList.remove('sidebar-open');
             document.querySelectorAll('[data-dropdown].open').forEach(function (d) { d.classList.remove('open'); });
         }
+        // « / » : aller à la recherche globale (sauf pendant la saisie dans un champ)
+        var target = event.target;
+        var typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+        var search = document.querySelector('[data-global-search]');
+        if (event.key === '/' && !typing && search && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            search.focus();
+            search.select();
+        }
     });
 
     // Afficher / masquer le mot de passe

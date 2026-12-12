@@ -187,6 +187,11 @@ Le seeder ne modifie jamais un compte existant.
 - **Application installable (PWA)** : icône sur l'écran d'accueil (Android, iPhone, ordinateur), raccourcis
   « Nouvelle commande » / « Encaisser », page hors connexion ; aucune donnée d'entreprise conservée sur l'appareil.
 
+## Recherche globale
+
+Barre de recherche en haut de chaque page (raccourci clavier `/`) : clients, fournisseurs, produits, devis et commandes,
+factures, paiements et personnel de l'entreprise active, selon les droits de l'utilisateur. Un seul résultat ouvre directement la fiche.
+
 ## Contenu de la phase 10 — tests, sauvegardes et hébergement
 
 - **Sauvegardes automatiques** de la base (MySQL ou SQLite) chaque nuit à 02:15, compressées (`.sql.gz`),
